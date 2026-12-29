@@ -50,6 +50,8 @@
   color: var(--texto-suave);
 }
 
+.homeLink { display: inline-block; margin-block-end: var(--espacio-4); color: var(--acento); font-weight: 600; }
+
 .warning {
   display: flex;
   align-items: center;
@@ -62,6 +64,7 @@
 }
 
 .warning p { margin: 0; }
+.warning a { color: var(--acento); font-weight: 600; }
 
 .appGrid {
   display: grid;

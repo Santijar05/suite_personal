@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { db } from '../core/db'
-import { Button } from '../core/ui/Button'
 import { Card } from '../core/ui/Card'
 import styles from './shell.module.css'
 
@@ -14,11 +13,11 @@ const apps = [
 ]
 
 export function Home() {
-  const [backupDue, setBackupDue] = useState(false)
+  const [backupStatus, setBackupStatus] = useState<'never' | 'stale' | null>(null)
 
   useEffect(() => {
     void db.ajustes.get('ajustes').then((settings) => {
-      setBackupDue(!settings?.ultimaFechaRespaldo || Date.now() - settings.ultimaFechaRespaldo > 14 * 24 * 60 * 60 * 1000)
+      setBackupStatus(!settings?.ultimaFechaRespaldo ? 'never' : Date.now() - settings.ultimaFechaRespaldo > 14 * 24 * 60 * 60 * 1000 ? 'stale' : null)
     })
   }, [])
 
@@ -31,9 +30,9 @@ export function Home() {
         </div>
       </header>
       <p className={styles.intro}>Cinco pequeñas herramientas para quitar fricción a lo cotidiano. Todo queda en este dispositivo.</p>
-      {backupDue && (
+      {backupStatus && (
         <aside className={styles.warning} aria-label="Recordatorio de respaldo">
-          <p>Hace más de 14 días que no guardas un respaldo.</p>
+          <p>{backupStatus === 'never' ? 'Aún no has guardado un respaldo.' : 'Hace más de 14 días que no guardas un respaldo.'}</p>
           <Link to="/ajustes">Guardar ahora</Link>
         </aside>
       )}
@@ -41,7 +40,7 @@ export function Home() {
         <h2 id="apps-heading" className="visually-hidden">Tus apps</h2>
         <div className={styles.appGrid}>
           {apps.map((app) => (
-            <Card key={app.path} className={styles.appCard}>
+            <Card key={app.path}>
               <Link to={app.path} className={styles.appCard}>
                 <div>
                   <h2>{app.name}</h2>
@@ -53,7 +52,6 @@ export function Home() {
           ))}
         </div>
       </section>
-      <Button variant="quiet" disabled aria-label="Acción principal pendiente">Próximamente: tu primera acción</Button>
     </>
   )
 }

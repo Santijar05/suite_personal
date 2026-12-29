@@ -34,6 +34,10 @@ function validatePayload(value: unknown): BackupPayload {
     if (!Array.isArray(records) || !records.every(isTableRecord)) {
       throw new Error(`La tabla ${table} no tiene un formato válido.`)
     }
+    const ids = new Set(records.map((record) => record.id))
+    if (ids.size !== records.length) {
+      throw new Error(`La tabla ${table} contiene un id repetido.`)
+    }
     tables[table] = records
   }
 
@@ -42,6 +46,12 @@ function validatePayload(value: unknown): BackupPayload {
     exportedAt: typeof value.exportedAt === 'number' ? value.exportedAt : 0,
     tables,
   }
+}
+
+export function getBackupFilename(date = new Date()): string {
+  const pad = (value: number) => String(value).padStart(2, '0')
+  const localDate = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+  return `suite-respaldo-${localDate}.json`
 }
 
 export async function exportBackup(): Promise<BackupPayload> {

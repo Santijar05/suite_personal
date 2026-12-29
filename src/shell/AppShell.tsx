@@ -1,3 +1,4 @@
+import { type MouseEvent } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Home } from './Home'
 import { Settings } from './Settings'
@@ -9,11 +10,11 @@ import { RadarEmpty } from '../apps/radar/Empty'
 import { AmbienteEmpty } from '../apps/ambiente/Empty'
 
 const navigation = [
-  { label: 'Inicio', path: '/' },
   { label: 'Armario', path: '/armario' },
   { label: 'Enfoque', path: '/enfoque' },
   { label: 'Préstamos', path: '/prestamos' },
   { label: 'Radar', path: '/radar' },
+  { label: 'Ambiente', path: '/ambiente' },
   { label: 'Ajustes', path: '/ajustes' },
 ]
 
@@ -25,11 +26,17 @@ function PageTitle() {
 }
 
 export function AppShell() {
+  function focusMain(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault()
+    document.getElementById('main-content')?.focus()
+  }
+
   return (
     <div className={styles.app}>
-      <a className={styles.skipLink} href="#main-content">Saltar al contenido</a>
+      <a className={styles.skipLink} href="#main-content" onClick={focusMain}>Saltar al contenido</a>
       <PageTitle />
-      <main id="main-content" className={styles.main}>
+      <main id="main-content" className={styles.main} tabIndex={-1}>
+        <NavLink className={styles.homeLink} to="/">Inicio</NavLink>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/armario" element={<ArmarioEmpty />} />

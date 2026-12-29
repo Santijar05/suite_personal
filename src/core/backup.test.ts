@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   exportBackup,
+  getBackupFilename,
   parseBackup,
   replaceFromBackup,
 } from './backup'
@@ -70,6 +71,20 @@ describe('respaldo completo', () => {
 
     await expect(parseBackup(JSON.stringify({ ...backup, schemaVersion: 999 }))).rejects.toThrow(/versión/i)
     expect(await snapshot()).toEqual(before)
+  })
+
+  it('rechaza ids repetidos dentro de una misma tabla', async () => {
+    const backup = await exportBackup()
+    backup.tables.personas = [
+      { id: 'persona-repetida', nombre: 'Una' },
+      { id: 'persona-repetida', nombre: 'Dos' },
+    ]
+
+    await expect(parseBackup(JSON.stringify(backup))).rejects.toThrow(/id.*repetido/i)
+  })
+
+  it('usa la fecha local para nombrar el respaldo', () => {
+    expect(getBackupFilename(new Date(2026, 11, 29, 19))).toBe('suite-respaldo-2026-12-29.json')
   })
 
   it('revierte toda la importación si falla después de reemplazar una tabla', async () => {

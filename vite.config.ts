@@ -8,7 +8,11 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'pwa-192.svg', 'pwa-512.svg'],
+      includeAssets: ['favicon.svg', 'pwa-192.svg', 'pwa-512.svg', 'pwa-192.png', 'pwa-512.png', 'apple-touch-icon.png'],
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,woff2,png}'],
+        navigateFallback: '/suite_personal/index.html',
+      },
       manifest: {
         name: 'Suite personal',
         short_name: 'Suite',
@@ -20,12 +24,9 @@ export default defineConfig({
         background_color: '#FAFAF7',
         theme_color: '#2F5BEA',
         icons: [
-          { src: '/suite_personal/pwa-192.svg', sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
-          { src: '/suite_personal/pwa-512.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: '/suite_personal/pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/suite_personal/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
-      },
-      workbox: {
-        navigateFallback: '/suite_personal/index.html',
       },
     }),
   ],

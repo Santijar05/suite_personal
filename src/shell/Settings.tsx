@@ -1,22 +1,42 @@
 import { useRef, useState, type ChangeEvent } from 'react'
-import { exportBackupFile, getBackupCounts, parseBackup, replaceFromBackup, type ValidatedBackup } from '../core/backup'
+import { exportBackupFile, getBackupCounts, getBackupFilename, parseBackup, replaceFromBackup, type BackupCounts, type ValidatedBackup } from '../core/backup'
 import { Button } from '../core/ui/Button'
 import { Dialog } from '../core/ui/Dialog'
-import { useTheme } from '../core/theme/ThemeProvider'
+import { getSystemTheme, useTheme } from '../core/theme/ThemeProvider'
 import { THEMES, THEME_LABELS, type ThemeName } from '../core/theme/themes'
 import styles from './shell.module.css'
+
+export type ImportResult = { ok: true; theme: ThemeName | null } | { ok: false; message: string }
+
+// This helper is intentionally exported for the import error test and has no UI side effects.
+// eslint-disable-next-line react-refresh/only-export-components
+export async function importBackup(
+  backup: ValidatedBackup,
+  replace: (backup: ValidatedBackup) => Promise<BackupCounts> = replaceFromBackup,
+): Promise<ImportResult> {
+  try {
+    await replace(backup)
+    const restoredTheme = backup.tables.ajustes[0]?.tema
+    return {
+      ok: true,
+      theme: typeof restoredTheme === 'string' && THEMES.includes(restoredTheme as ThemeName) ? restoredTheme as ThemeName : null,
+    }
+  } catch {
+    return { ok: false, message: 'No se pudo importar el respaldo; los datos anteriores siguen intactos.' }
+  }
+}
 
 function download(blob: Blob) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `suite-respaldo-${new Date().toISOString().slice(0, 10)}.json`
+  link.download = getBackupFilename()
   link.click()
   URL.revokeObjectURL(url)
 }
 
 export function Settings() {
-  const { theme, setTheme } = useTheme()
+  const { theme, setTheme, applyTheme } = useTheme()
   const inputRef = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState<ValidatedBackup | null>(null)
   const [error, setError] = useState('')
@@ -40,10 +60,15 @@ export function Settings() {
 
   async function confirmImport() {
     if (!pending) return
-    await replaceFromBackup(pending)
-    const restoredTheme = pending.tables.ajustes[0]?.tema
-    if (typeof restoredTheme === 'string' && THEMES.includes(restoredTheme as ThemeName)) setTheme(restoredTheme as ThemeName)
-    setPending(null)
+    const result = await importBackup(pending)
+    if (result.ok) {
+      applyTheme(result.theme ?? getSystemTheme())
+      setPending(null)
+      setError('')
+    } else {
+      setPending(null)
+      setError(result.message)
+    }
   }
 
   const counts = pending ? getBackupCounts(pending) : null

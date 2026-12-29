@@ -5,29 +5,35 @@ import { THEMES, type ThemeName } from './themes'
 type ThemeContextValue = {
   theme: ThemeName
   setTheme: (theme: ThemeName) => void
+  applyTheme: (theme: ThemeName) => void
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
-function systemTheme(): ThemeName {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'
+// Shared by the provider and import flow to restore the system fallback without persisting it.
+// eslint-disable-next-line react-refresh/only-export-components
+export function getSystemTheme(): ThemeName {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeName>(systemTheme)
+  const [theme, setThemeState] = useState<ThemeName>(getSystemTheme)
 
   useEffect(() => {
     let active = true
     void db.ajustes.get('ajustes').then((settings) => {
       if (active && settings?.tema && THEMES.includes(settings.tema as ThemeName)) {
-        setThemeState(settings.tema as ThemeName)
+        setThemeState((current) => current === settings.tema ? current : settings.tema as ThemeName)
       }
     })
 
     const media = window.matchMedia('(prefers-color-scheme: dark)')
     const onSystemChange = () => {
       void db.ajustes.get('ajustes').then((settings) => {
-        if (active && !settings?.tema) setThemeState(systemTheme())
+        if (active && !settings?.tema) setThemeState((current) => {
+          const next = getSystemTheme()
+          return current === next ? current : next
+        })
       })
     }
     media.addEventListener('change', onSystemChange)
@@ -44,9 +50,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<ThemeContextValue>(() => ({
     theme,
+    applyTheme: setThemeState,
     setTheme: (nextTheme) => {
       setThemeState(nextTheme)
-      void db.ajustes.put({ id: 'ajustes', tema: nextTheme, actualizadoEn: Date.now() })
+      void db.ajustes.get('ajustes').then((settings) => {
+        const now = Date.now()
+        void db.ajustes.put({
+          ...settings,
+          id: 'ajustes',
+          tema: nextTheme,
+          actualizadoEn: now,
+          creadoEn: settings?.creadoEn ?? now,
+        })
+      })
     },
   }), [theme])
 
