@@ -1,0 +1,66 @@
+.button {
+  min-block-size: 44px;
+  border: 1px solid var(--acento);
+  border-radius: var(--radio);
+  padding: var(--espacio-2) var(--espacio-4);
+  background: var(--acento);
+  color: var(--acento-texto);
+  cursor: pointer;
+  font-weight: 600;
+  transition: filter var(--rapido) ease, transform var(--rapido) ease;
+}
+
+.button:hover { filter: brightness(1.08); }
+.button:active { transform: translateY(1px); }
+
+.quiet {
+  border-color: var(--borde);
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.card {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: var(--espacio-5);
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+}
+
+.dialog {
+  max-inline-size: min(92vw, 520px);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: var(--espacio-5);
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: var(--sombra);
+}
+
+.dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+.dialog:modal { overscroll-behavior: contain; }
+.dialogTitle { margin-block-start: 0; font-family: var(--fuente-titulo); }
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-3);
+  max-inline-size: 32rem;
+  margin: auto;
+  padding: var(--espacio-6);
+  text-align: center;
+}
+
+.emptyMark {
+  display: grid;
+  place-items: center;
+  inline-size: 64px;
+  block-size: 64px;
+  border: 2px solid var(--acento);
+  border-radius: var(--radio);
+  color: var(--acento);
+  font-size: 2rem;
+}
+
+.empty h2, .empty p { margin: 0; }
+.empty p { color: var(--texto-suave); }
