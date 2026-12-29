@@ -9,12 +9,12 @@ import { RadarEmpty } from '../apps/radar/Empty'
 import { AmbienteEmpty } from '../apps/ambiente/Empty'
 
 const navigation = [
-  { label: 'Inicio', path: '/', icon: '⌂' },
-  { label: 'Armario', path: '/armario', icon: '□' },
-  { label: 'Enfoque', path: '/enfoque', icon: '◷' },
-  { label: 'Préstamos', path: '/prestamos', icon: '↔' },
-  { label: 'Radar', path: '/radar', icon: '◉' },
-  { label: 'Ajustes', path: '/ajustes', icon: '⚙' },
+  { label: 'Inicio', path: '/' },
+  { label: 'Armario', path: '/armario' },
+  { label: 'Enfoque', path: '/enfoque' },
+  { label: 'Préstamos', path: '/prestamos' },
+  { label: 'Radar', path: '/radar' },
+  { label: 'Ajustes', path: '/ajustes' },
 ]
 
 function PageTitle() {
@@ -46,7 +46,6 @@ export function AppShell() {
           {navigation.map((item) => (
             <li key={item.path}>
               <NavLink to={item.path} end={item.path === '/'} className={({ isActive }) => `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`}>
-                <span aria-hidden="true">{item.icon}</span>
                 <span>{item.label}</span>
               </NavLink>
             </li>

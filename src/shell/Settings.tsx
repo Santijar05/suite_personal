@@ -62,16 +62,16 @@ export function Settings() {
           {THEMES.map((name) => <option key={name} value={name}>{THEME_LABELS[name]}</option>)}
         </select>
       </div>
-      <div className={styles.section} aria-labelledby="backup-title">
+      <section className={styles.section} aria-labelledby="backup-title">
         <h2 id="backup-title">Respaldo local</h2>
         <p>Guarda fotos y datos en un archivo para poder recuperarlos en otro navegador.</p>
         <div className={styles.actions}>
           <Button onClick={() => void onExport()}>Exportar respaldo</Button>
           <Button variant="quiet" onClick={() => inputRef.current?.click()}>Importar respaldo</Button>
-          <input ref={inputRef} className={styles.fileInput} type="file" accept="application/json,.json" onChange={(event) => void onFileChange(event)} />
+          <input ref={inputRef} className={styles.fileInput} aria-label="Seleccionar archivo de respaldo" type="file" accept="application/json,.json" onChange={(event) => void onFileChange(event)} />
         </div>
         {error && <p role="alert">{error}</p>}
-      </div>
+      </section>
       <Dialog open={Boolean(pending)} title="Reemplazar datos" onClose={() => setPending(null)}>
         <p>Este archivo reemplazará todo lo que tienes guardado.</p>
         <ul className={styles.counts}>

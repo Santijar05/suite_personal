@@ -106,7 +106,7 @@
   place-items: center;
   gap: 2px;
   border-radius: var(--radio);
-  color: var(--texto-suave);
+  color: var(--texto);
   font-size: clamp(0.65rem, 2.5vw, 0.8rem);
   text-align: center;
   text-decoration: none;
