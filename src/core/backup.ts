@@ -51,12 +51,10 @@ export async function exportBackup(): Promise<BackupPayload> {
   }
 
   const exportedAt = Date.now()
-  const ajustes = tables.ajustes[0]
-  if (ajustes) {
-    const updated = { ...ajustes, ultimaFechaRespaldo: exportedAt }
-    tables.ajustes = [updated]
-    await tableFor('ajustes').put(updated)
-  }
+  const ajustes = tables.ajustes[0] ?? { id: 'ajustes', creadoEn: exportedAt, actualizadoEn: exportedAt }
+  const updated = { ...ajustes, ultimaFechaRespaldo: exportedAt }
+  tables.ajustes = [updated]
+  await tableFor('ajustes').put(updated)
 
   return { schemaVersion: CURRENT_SCHEMA_VERSION, exportedAt, tables }
 }
