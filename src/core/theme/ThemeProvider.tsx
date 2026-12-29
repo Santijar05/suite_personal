@@ -53,6 +53,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
 
+// The hook shares the provider context and intentionally lives beside it.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useTheme() {
   const context = useContext(ThemeContext)
   if (!context) throw new Error('useTheme debe usarse dentro de ThemeProvider')
