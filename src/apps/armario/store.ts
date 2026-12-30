@@ -22,6 +22,15 @@ export function filterPrendas(prendas: Prenda[], filters: PrendaFilters): Prenda
   ))
 }
 
+export async function listPrendas(): Promise<Prenda[]> {
+  const records = await db.prendas.toArray() as unknown as Prenda[]
+  return records.sort((a, b) => b.creadoEn - a.creadoEn)
+}
+
+export async function getPrenda(id: string): Promise<Prenda | undefined> {
+  return await db.prendas.get(id) as unknown as Prenda | undefined
+}
+
 export async function createPrenda(input: PrendaInput, now = Date.now(), id: string = crypto.randomUUID()): Promise<Prenda> {
   const prenda: Prenda = {
     ...input,

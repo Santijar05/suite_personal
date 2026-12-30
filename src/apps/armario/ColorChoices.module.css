@@ -1,0 +1,11 @@
+.choices { display: flex; flex-wrap: wrap; gap: var(--espacio-2); }
+.choice { display: inline-flex; align-items: center; gap: var(--espacio-2); }
+.sample {
+  display: inline-block;
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  border: var(--grosor) solid var(--borde);
+  border-radius: var(--radio-pill);
+  background: var(--muestra);
+}

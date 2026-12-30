@@ -1,5 +1,8 @@
 .button {
+  display: inline-flex;
   min-block-size: 48px;
+  align-items: center;
+  justify-content: center;
   border: var(--grosor) solid var(--accion);
   border-radius: var(--radio-boton);
   padding: var(--espacio-2) var(--espacio-5);
@@ -7,6 +10,7 @@
   color: var(--accion-texto);
   cursor: pointer;
   font-weight: 600;
+  text-decoration: none;
   transition: transform var(--rapido) ease, background-color var(--rapido) ease;
 }
 .button:active, .pill:active, .iconButton:active { transform: scale(0.97); }

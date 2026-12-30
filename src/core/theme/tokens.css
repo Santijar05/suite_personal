@@ -120,6 +120,22 @@
   --app-ambiente: #5ce1e6;
 }
 
+/* Muestras de color de las prendas: contenido, no cromática de la interfaz. */
+:root {
+  --color-prenda-negro: #1b1b1b;
+  --color-prenda-blanco: #ffffff;
+  --color-prenda-gris: #888888;
+  --color-prenda-beige: #d8c5a5;
+  --color-prenda-azul-marino: #263a59;
+  --color-prenda-azul: #4778b8;
+  --color-prenda-verde: #527a58;
+  --color-prenda-rojo: #b84f4b;
+  --color-prenda-rosado: #d99dad;
+  --color-prenda-morado: #806093;
+  --color-prenda-amarillo: #dfb943;
+  --color-prenda-cafe: #77543e;
+}
+
 /* Tokens que no cambian con el tema */
 :root {
   --espacio-1: 4px;

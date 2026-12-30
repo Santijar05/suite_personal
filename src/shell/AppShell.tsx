@@ -1,7 +1,7 @@
 import { useEffect, type MouseEvent } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AmbienteEmpty } from '../apps/ambiente/Empty'
-import { ArmarioEmpty } from '../apps/armario/Empty'
+import { ArmarioApp } from '../apps/armario/ArmarioApp'
 import { EnfoqueEmpty } from '../apps/enfoque/Empty'
 import { PrestamosEmpty } from '../apps/prestamos/Empty'
 import { RadarEmpty } from '../apps/radar/Empty'
@@ -21,7 +21,7 @@ export function AppShell() {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    const current = DESTINATIONS.find((item) => item.path === pathname)
+    const current = DESTINATIONS.find((item) => pathname === item.path || pathname.startsWith(`${item.path}/`))
     document.title = current ? `${current.label} | Suite personal` : 'Suite personal'
     window.scrollTo(0, 0)
   }, [pathname])
@@ -41,7 +41,7 @@ export function AppShell() {
       <main id="main-content" key={pathname} className={styles.main} tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/armario" element={<ArmarioEmpty />} />
+          <Route path="/armario/*" element={<ArmarioApp />} />
           <Route path="/enfoque" element={<EnfoqueEmpty />} />
           <Route path="/prestamos" element={<PrestamosEmpty />} />
           <Route path="/radar" element={<RadarEmpty />} />
