@@ -1,0 +1,131 @@
+.nav {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.navList {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  pointer-events: auto;
+}
+
+/* Móvil: cápsula flotante */
+.mobile {
+  bottom: calc(env(safe-area-inset-bottom) + var(--espacio-4));
+  left: 50%;
+  transform: translateX(-50%);
+  max-inline-size: 720px;
+}
+
+.mobile .navList {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-1);
+  background: var(--superficie);
+  border: 1px solid var(--borde-fino);
+  border-radius: var(--radio-pill);
+  padding: var(--espacio-2) var(--espacio-3);
+  box-shadow: var(--sombra);
+}
+
+/* Desktop: riel lateral */
+.desktop {
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 80px;
+  background: var(--superficie);
+  border-inline-end: 1px solid var(--borde-fino);
+  display: flex;
+  flex-direction: column;
+}
+
+.desktop .navList {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4) 0;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  text-decoration: none;
+  color: var(--texto-suave);
+  border-radius: var(--radio-boton);
+  transition: color var(--rapido) ease, background-color var(--rapido) ease;
+  position: relative;
+}
+
+.mobile .navLink {
+  padding: var(--espacio-2) var(--espacio-3);
+  min-block-size: 44px;
+}
+
+.desktopLink {
+  flex-direction: column;
+  gap: var(--espacio-1);
+  padding: var(--espacio-3) var(--espacio-2);
+  inline-size: 100%;
+}
+
+.desktopLink .label {
+  font-size: 0.65rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.iconWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.indicator {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--acento-enlace);
+  opacity: 0;
+  animation: slideIn var(--normal) ease forwards;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+.navLinkActive {
+  color: var(--texto);
+}
+
+.navLinkActive .iconWrapper {
+  opacity: 1;
+}
+
+.navLinkActive .indicator {
+  opacity: 1;
+}
+
+.navLink:focus-visible {
+  outline: 3px solid var(--acento-enlace);
+  outline-offset: 3px;
+}
