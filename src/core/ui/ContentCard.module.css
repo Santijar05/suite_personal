@@ -1,0 +1,21 @@
+.card {
+  border: 1px solid var(--borde-fino);
+  border-radius: var(--radio-tarjeta);
+  background: var(--superficie);
+  padding: var(--espacio-5);
+  transition: border-color var(--rapido) ease, box-shadow var(--rapido) ease;
+}
+
+.hoverable {
+  cursor: pointer;
+}
+
+.hoverable:hover {
+  border-color: var(--acento-enlace);
+  box-shadow: var(--sombra);
+}
+
+.hoverable:focus-visible {
+  outline: 3px solid var(--acento-enlace);
+  outline-offset: 3px;
+}

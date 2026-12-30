@@ -1,0 +1,40 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--espacio-1) var(--espacio-3);
+  font-size: var(--escala-titulo-4);
+  font-weight: 500;
+  line-height: 1.4;
+  border: 1px solid var(--borde-fino);
+  border-radius: var(--radio-pill);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: default;
+  transition: background-color var(--rapido) ease, color var(--rapido) ease, border-color var(--rapido) ease;
+  white-space: nowrap;
+}
+
+.pill:where(button) {
+  cursor: pointer;
+}
+
+.pill:where(button):focus-visible {
+  outline: 3px solid var(--acento-enlace);
+  outline-offset: 3px;
+}
+
+.inactive {
+  background: var(--superficie);
+  color: var(--texto);
+  border-color: var(--borde-fino);
+}
+
+.active {
+  background: var(--pill-color);
+  color: var(--superficie);
+  border-color: var(--pill-color);
+}
+
+.active:where(button):hover {
+  filter: brightness(1.1);
+}
