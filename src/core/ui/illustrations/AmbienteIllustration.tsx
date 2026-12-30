@@ -1,4 +1,4 @@
-import styles from './Illustrations.module.css'
+import styles from '../Illustrations.module.css'
 
 interface IllustrationProps {
   size?: number
