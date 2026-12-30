@@ -1,0 +1,49 @@
+import { db } from '../../core/db'
+import type { Clima, ColorPrenda, Ocasion, Outfit, Prenda, TipoPrenda } from './types'
+
+export type PrendaInput = Pick<
+  Prenda,
+  'foto' | 'fotoRecortada' | 'nombre' | 'tipo' | 'color' | 'ocasiones' | 'climas' | 'formalidad' | 'nota'
+>
+
+export type PrendaFilters = {
+  tipo?: TipoPrenda
+  color?: ColorPrenda
+  ocasion?: Ocasion
+  clima?: Clima
+}
+
+export function filterPrendas(prendas: Prenda[], filters: PrendaFilters): Prenda[] {
+  return prendas.filter((prenda) => (
+    (!filters.tipo || prenda.tipo === filters.tipo)
+    && (!filters.color || prenda.color === filters.color)
+    && (!filters.ocasion || prenda.ocasiones.includes(filters.ocasion))
+    && (!filters.clima || prenda.climas.includes(filters.clima))
+  ))
+}
+
+export async function createPrenda(input: PrendaInput, now = Date.now(), id: string = crypto.randomUUID()): Promise<Prenda> {
+  const prenda: Prenda = {
+    ...input,
+    fotoRecortada: input.fotoRecortada ?? false,
+    nota: input.nota ?? '',
+    id,
+    vecesUsada: 0,
+    ultimoUso: null,
+    creadoEn: now,
+    actualizadoEn: now,
+  }
+  await db.prendas.put(prenda)
+  return prenda
+}
+
+export async function deletePrenda(id: string): Promise<void> {
+  await db.prendas.delete(id)
+}
+
+export async function listOutfitsForPrenda(prendaId: string): Promise<Outfit[]> {
+  const records = await db.outfits.toArray() as unknown as Outfit[]
+  return records
+    .filter((outfit) => outfit.prendaIds.includes(prendaId))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha))
+}
