@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { exportBackup, parseBackup, replaceFromBackup } from '../../core/backup'
 import { db } from '../../core/db'
-import { createPrenda, deletePrenda, filterPrendas, listOutfitsForPrenda, type PrendaInput } from './store'
+import { createPrenda, deletePrenda, filterPrendas, listOutfitsForPrenda, updatePrenda, type PrendaInput } from './store'
 import type { Outfit, Prenda } from './types'
 
 const photo = 'data:image/jpeg;base64,Zm90by1kZS1wcmV1YmE='
@@ -59,6 +59,17 @@ describe('datos del armario', () => {
     expect(filterPrendas(prendas, { tipo: 'superior', color: 'azul', ocasion: 'universidad', clima: 'templado' }).map((prenda) => prenda.id)).toEqual(['uno'])
     expect(filterPrendas(prendas, { ocasion: 'deporte' }).map((prenda) => prenda.id)).toEqual(['tres'])
     expect(filterPrendas(prendas, {}).map((prenda) => prenda.id)).toEqual(['uno', 'dos', 'tres'])
+  })
+
+  it('editar conserva id, fecha de creación e historial de uso', async () => {
+    const prenda = await createPrenda(input, 1, 'prenda-1')
+    await db.prendas.put({ ...prenda, vecesUsada: 9, ultimoUso: 500 })
+
+    const updated = await updatePrenda('prenda-1', { ...input, nombre: 'Camisa', formalidad: 4 }, 900)
+
+    expect(updated).toEqual({ ...prenda, nombre: 'Camisa', formalidad: 4, vecesUsada: 9, ultimoUso: 500, creadoEn: 1, actualizadoEn: 900 })
+    expect(await db.prendas.get('prenda-1')).toEqual(updated)
+    await expect(updatePrenda('no-existe', input)).rejects.toThrow('ya no existe')
   })
 
   it('borra una prenda sin borrar ni alterar los outfits que la usaban', async () => {

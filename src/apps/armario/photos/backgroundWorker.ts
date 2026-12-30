@@ -1,4 +1,4 @@
-import { removeBackground, type BackgroundOptions, type PixelImage } from './backgroundRemoval'
+import { removeBackground, type BackgroundOptions, type CutoutImage, type PixelImage } from './backgroundRemoval'
 
 type Request = {
   image: PixelImage
@@ -6,7 +6,7 @@ type Request = {
 }
 
 type Response =
-  | { ok: true; image: PixelImage }
+  | { ok: true; image: CutoutImage }
   | { ok: false; message: string }
 
 const scope = self as unknown as {

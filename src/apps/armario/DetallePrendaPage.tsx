@@ -56,7 +56,7 @@ export function DetallePrendaPage() {
     setError('')
     try {
       await deletePrenda(id)
-      navigate('/armario')
+      navigate('/armario', { replace: true })
     } catch {
       setError('No pude eliminar la prenda. Inténtalo de nuevo.')
       setDeleting(false)
@@ -66,11 +66,13 @@ export function DetallePrendaPage() {
 
   return (
     <div className={styles.page}>
-      <LinkButton to="/armario" variant="quiet" className={styles.back}>Volver al armario</LinkButton>
+      <div className={styles.topActions}>
+        <LinkButton to="/armario" variant="quiet">Volver</LinkButton>
+        <LinkButton to={`/armario/prenda/${prenda.id}/editar`} variant="quiet">Editar</LinkButton>
+      </div>
       <div className={styles.detailGrid}>
         <figure className={styles.photoFrame}>
           <img src={prenda.foto} alt={prenda.nombre} fetchPriority="high" />
-          <figcaption>{prenda.fotoRecortada ? 'Foto recortada' : 'Foto original'} · {TIPO_LABELS[prenda.tipo]}</figcaption>
         </figure>
 
         <div className={styles.metadata}>

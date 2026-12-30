@@ -1,46 +1,31 @@
 .editor { display: grid; gap: var(--espacio-3); }
-.canvasFrame {
+.frame {
+  position: relative;
   overflow: hidden;
-  border: var(--grosor) solid var(--borde);
-  border-radius: var(--radio-tarjeta);
-  background: var(--hundido);
-  box-shadow: var(--sombra);
-}
-.canvasFrame canvas {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-  aspect-ratio: 4 / 5;
-  cursor: grab;
-  touch-action: none;
-}
-.canvasFrame canvas:active { cursor: grabbing; }
-.canvasFrame canvas:focus-visible { outline: 3px solid var(--acento); outline-offset: -4px; }
-.hint { color: var(--texto-suave); font-size: var(--texto-s); }
-.range { display: grid; gap: var(--espacio-2); font-size: var(--texto-s); }
-.range > span { display: flex; justify-content: space-between; gap: var(--espacio-3); }
-.range input { min-block-size: var(--toque); margin: 0; accent-color: var(--accion); }
-.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--espacio-2); }
-.cutControls {
-  display: grid;
-  gap: var(--espacio-3);
-  border-block-start: var(--grosor) solid var(--borde);
-  padding-block-start: var(--espacio-4);
-}
-.cutControls h2 { margin-block-end: var(--espacio-1); font-size: var(--titulo-s); }
-.progress { inline-size: 100%; accent-color: var(--accion); }
-.preview { display: grid; gap: var(--espacio-3); border-block-start: var(--grosor) solid var(--borde); padding-block-start: var(--espacio-4); }
-.previewPhoto {
-  display: grid;
-  overflow: hidden;
-  aspect-ratio: 4 / 5;
-  place-items: center;
   border: var(--grosor) solid var(--borde);
   border-radius: var(--radio-tarjeta);
   background: var(--superficie);
 }
-.previewPhoto img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
-.selection { color: var(--texto-suave); font-size: var(--texto-s); text-align: end; }
-.error { color: var(--accion); font-size: var(--texto-s); }
-:global([data-tema='papel']) .canvasFrame,
-:global([data-tema='papel']) .previewPhoto { box-shadow: var(--sombra); }
+.frame canvas, .frame img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 5; }
+/* A 1× el dedo desplaza la página; con acercamiento, mueve la foto. */
+.frame canvas { touch-action: pan-y; }
+.frame canvas[data-movible='true'] { cursor: grab; touch-action: none; }
+.frame canvas[data-movible='true']:active { cursor: grabbing; }
+.frame canvas:focus-visible { outline: 3px solid var(--acento); outline-offset: -4px; }
+.working {
+  position: absolute;
+  inset-block-end: var(--espacio-3);
+  inset-inline: 0;
+  inline-size: fit-content;
+  margin-inline: auto;
+  border-radius: var(--radio-pill);
+  padding: var(--espacio-2) var(--espacio-4);
+  background: var(--accion);
+  color: var(--accion-texto);
+  font-size: var(--texto-s);
+}
+.range { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--espacio-3); font-size: var(--texto-s); }
+.range input { min-inline-size: 0; min-block-size: var(--toque); margin: 0; accent-color: var(--accion); }
+.message { color: var(--texto-suave); font-size: var(--texto-s); }
+:global([data-tema='papel']) .frame { box-shadow: var(--sombra); }
+@media (min-width: 600px) { .editor { inline-size: min(100%, 420px); } }

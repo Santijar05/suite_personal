@@ -1,10 +1,10 @@
-import type { BackgroundOptions, PixelImage } from './backgroundRemoval'
+import type { BackgroundOptions, CutoutImage, PixelImage } from './backgroundRemoval'
 
 type Response =
-  | { ok: true; image: PixelImage }
+  | { ok: true; image: CutoutImage }
   | { ok: false; message: string }
 
-export function removeBackgroundOffscreen(image: PixelImage, options: BackgroundOptions): Promise<PixelImage> {
+export function removeBackgroundOffscreen(image: PixelImage, options: BackgroundOptions): Promise<CutoutImage> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./backgroundWorker.ts', import.meta.url), { type: 'module' })
     const data = new Uint8ClampedArray(image.data)

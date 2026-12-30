@@ -1,231 +1,183 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { Button } from '../../../core/ui/Button'
-import { getCropTransform, type Crop } from './geometry'
-import { cropPhoto, cutOutPhoto, initialCrop, loadPhotoImage } from './editor'
-import type { EncodedPhoto, PhotoSource } from './photo'
+import { SegmentedControl } from '../../../core/ui/SegmentedControl'
+import { cutOutPhoto, loadPhotoImage } from './editor'
+import { CROP_HEIGHT, CROP_WIDTH, getCropTransform, zoomAround, type Crop } from './geometry'
+import { withCrop, withCutout, type PhotoState } from './photoState'
 import styles from './PhotoEditor.module.css'
 
 type PhotoEditorProps = {
-  source: PhotoSource
-  onPhotoChange: (photo: EncodedPhoto | null, recortada: boolean) => void
+  value: PhotoState
+  onChange: (next: PhotoState) => void
   onBusyChange: (busy: boolean) => void
 }
 
-type Drag = { pointerId: number; x: number; y: number; offsetX: number; offsetY: number }
+type Point = { x: number; y: number }
+type Gesture = { crop: Crop; center: Point; spread: number }
 
-export function PhotoEditor({ source, onPhotoChange, onBusyChange }: PhotoEditorProps) {
+export function PhotoEditor({ value, onChange, onBusyChange }: PhotoEditorProps) {
+  const { source, crop, recorte, sinFondo } = value
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const dragRef = useRef<Drag | null>(null)
+  const pointers = useRef(new Map<number, Point>())
+  const gesture = useRef<Gesture | null>(null)
+  const timer = useRef<number | undefined>(undefined)
+  const alive = useRef(true)
   const [image, setImage] = useState<HTMLImageElement | null>(null)
-  const [crop, setCrop] = useState<Crop>(() => initialCrop(source))
-  const [original, setOriginal] = useState<EncodedPhoto | null>(null)
-  const [cutPreview, setCutPreview] = useState<EncodedPhoto | null>(null)
-  const [selected, setSelected] = useState<'original' | 'cut'>('original')
   const [intensity, setIntensity] = useState(45)
-  const [busy, setBusy] = useState<'crop' | 'cut' | null>(null)
-  const [error, setError] = useState('')
+  const [tried, setTried] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const showCut = sinFondo && recorte !== null
+
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+      window.clearTimeout(timer.current)
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
-    void loadPhotoImage(source.dataUrl).then((loaded) => {
-      if (active) setImage(loaded)
-    }).catch((reason: Error) => {
-      if (active) setError(reason.message)
-    })
+    void loadPhotoImage(source.dataUrl)
+      .then((loaded) => { if (active) setImage(loaded) })
+      .catch((reason: Error) => { if (active) setMessage(reason.message) })
     return () => { active = false }
   }, [source])
 
   useEffect(() => {
-    onBusyChange(busy !== null)
-  }, [busy, onBusyChange])
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas || !image) return
-    const context = canvas.getContext('2d')
-    if (!context) return
+    const context = canvasRef.current?.getContext('2d')
+    if (!context || !image) return
     const transform = getCropTransform(source.width, source.height, crop)
-    context.clearRect(0, 0, canvas.width, canvas.height)
+    context.clearRect(0, 0, CROP_WIDTH, CROP_HEIGHT)
     context.drawImage(image, transform.offsetX, transform.offsetY, transform.width, transform.height)
-  }, [crop, image, source])
+  }, [crop, image, source, showCut])
 
-  function normalized(next: Crop): Crop {
-    const transform = getCropTransform(source.width, source.height, next)
-    return { zoom: transform.zoom, offsetX: transform.offsetX, offsetY: transform.offsetY }
+  function changeCrop(next: Crop) {
+    if (busy) return
+    window.clearTimeout(timer.current)
+    const { zoom, offsetX, offsetY } = getCropTransform(source.width, source.height, next)
+    const updated = withCrop(value, { zoom, offsetX, offsetY })
+    if (updated === value) return
+    if (recorte) setMessage('Cambiaste el encuadre. Quita el fondo otra vez.')
+    onChange(updated)
   }
 
-  function moveBy(deltaX: number, deltaY: number) {
-    setCrop((current) => normalized({ ...current, offsetX: current.offsetX + deltaX, offsetY: current.offsetY + deltaY }))
+  /** Centro y separación de los dedos, en píxeles del encuadre. */
+  function readPointers(canvas: HTMLCanvasElement): { center: Point; spread: number } {
+    const bounds = canvas.getBoundingClientRect()
+    const ratio = CROP_WIDTH / bounds.width
+    const [a, b = a] = [...pointers.current.values()].map((point) => ({ x: (point.x - bounds.left) * ratio, y: (point.y - bounds.top) * ratio }))
+    return { center: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, spread: Math.hypot(a.x - b.x, a.y - b.y) }
   }
 
   function pointerDown(event: PointerEvent<HTMLCanvasElement>) {
-    if (busy) return
-    event.currentTarget.focus()
+    if (busy || pointers.current.size === 2) return
     event.currentTarget.setPointerCapture(event.pointerId)
-    dragRef.current = {
-      pointerId: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      offsetX: crop.offsetX,
-      offsetY: crop.offsetY,
-    }
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    gesture.current = { crop, ...readPointers(event.currentTarget) }
   }
 
   function pointerMove(event: PointerEvent<HTMLCanvasElement>) {
-    const drag = dragRef.current
-    const canvas = canvasRef.current
-    if (!drag || !canvas || drag.pointerId !== event.pointerId) return
-    const bounds = canvas.getBoundingClientRect()
-    const ratio = canvas.width / bounds.width
-    setCrop(normalized({
-      zoom: crop.zoom,
-      offsetX: drag.offsetX + (event.clientX - drag.x) * ratio,
-      offsetY: drag.offsetY + (event.clientY - drag.y) * ratio,
-    }))
+    if (!gesture.current || !pointers.current.has(event.pointerId)) return
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    const start = gesture.current
+    const now = readPointers(event.currentTarget)
+    const zoom = start.spread > 0 ? start.crop.zoom * (now.spread / start.spread) : start.crop.zoom
+    const zoomed = zoomAround(start.crop, zoom, start.center.x, start.center.y)
+    changeCrop({ ...zoomed, offsetX: zoomed.offsetX + now.center.x - start.center.x, offsetY: zoomed.offsetY + now.center.y - start.center.y })
   }
 
-  function pointerUp(event: PointerEvent<HTMLCanvasElement>) {
-    if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null
+  function pointerEnd(event: PointerEvent<HTMLCanvasElement>) {
+    pointers.current.delete(event.pointerId)
+    gesture.current = pointers.current.size > 0 ? { crop, ...readPointers(event.currentTarget) } : null
   }
 
   function keyDown(event: KeyboardEvent<HTMLCanvasElement>) {
-    const step = event.shiftKey ? 40 : 12
-    const moves: Record<string, [number, number]> = {
-      ArrowLeft: [step, 0],
-      ArrowRight: [-step, 0],
-      ArrowUp: [0, step],
-      ArrowDown: [0, -step],
-    }
+    const moves: Record<string, [number, number]> = { ArrowLeft: [16, 0], ArrowRight: [-16, 0], ArrowUp: [0, 16], ArrowDown: [0, -16] }
     const move = moves[event.key]
     if (!move) return
     event.preventDefault()
-    moveBy(...move)
+    changeCrop({ ...crop, offsetX: crop.offsetX + move[0], offsetY: crop.offsetY + move[1] })
   }
 
-  async function applyCrop() {
-    setBusy('crop')
-    setError('')
+  async function cutOut(amount: number) {
+    setBusy(true)
+    onBusyChange(true)
+    setMessage('')
     try {
-      const result = await cropPhoto(source, crop)
-      setOriginal(result)
-      setCutPreview(null)
-      setSelected('original')
-      onPhotoChange(result, false)
+      const result = await cutOutPhoto(source, crop, amount)
+      if (alive.current) onChange(withCutout(value, result))
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'No pude aplicar el encuadre.')
+      if (!alive.current) return
+      onChange({ ...value, recorte: null, sinFondo: false })
+      setMessage(reason instanceof Error ? reason.message : 'No pude quitar el fondo. Puedes guardar la foto como está.')
     } finally {
-      setBusy(null)
-    }
-  }
-
-  async function removeBackground() {
-    setBusy('cut')
-    setError('')
-    try {
-      const base = original ?? await cropPhoto(source, crop)
-      if (!original) {
-        setOriginal(base)
-        setSelected('original')
-        onPhotoChange(base, false)
+      if (alive.current) {
+        setTried(true)
+        setBusy(false)
+        onBusyChange(false)
       }
-      const result = await cutOutPhoto(base, intensity)
-      setCutPreview(result)
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'No pude quitar el fondo. Puedes seguir con la original.')
-    } finally {
-      setBusy(null)
     }
+  }
+
+  function changeIntensity(amount: number) {
+    setIntensity(amount)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => void cutOut(amount), 350)
   }
 
   return (
-    <section className={styles.editor} aria-label="Encuadre y recorte de la foto">
-      <div className={styles.canvasFrame}>
-        <canvas
-          ref={canvasRef}
-          width={800}
-          height={1000}
-          tabIndex={0}
-          aria-label="Encuadre 4:5. Arrastra la foto o usa las flechas del teclado para moverla."
-          onPointerDown={pointerDown}
-          onPointerMove={pointerMove}
-          onPointerUp={pointerUp}
-          onPointerCancel={pointerUp}
-          onKeyDown={keyDown}
-        />
-      </div>
-      <p className={styles.hint}>Proporción 4:5. Arrastra o usa las flechas; con Mayús se mueve más rápido.</p>
-      <label className={styles.range} htmlFor="photo-zoom">
-        <span>Zoom <strong>{crop.zoom.toFixed(1)}×</strong></span>
-        <input
-          id="photo-zoom"
-          type="range"
-          min="1"
-          max="3"
-          step="0.1"
-          value={crop.zoom}
-          disabled={busy !== null}
-          onChange={(event) => {
-            const zoom = Number(event.target.value)
-            setCrop((current) => normalized({
-              zoom,
-              offsetX: current.offsetX * zoom / current.zoom,
-              offsetY: current.offsetY * zoom / current.zoom,
-            }))
-          }}
-        />
-      </label>
-      <div className={styles.actions}>
-        <Button variant="quiet" disabled={busy !== null} onClick={() => void applyCrop()}>
-          {busy === 'crop' ? 'Aplicando…' : original ? 'Actualizar encuadre' : 'Aplicar encuadre'}
-        </Button>
-      </div>
-
-      <div className={styles.cutControls}>
-        <div>
-          <h2>Quitar fondo</h2>
-          <p className={styles.hint}>Funciona mejor con un fondo liso de otro color. Con textura, puede quedar incompleto.</p>
-        </div>
-        <label className={styles.range} htmlFor="background-intensity">
-          <span>Intensidad <strong>{intensity}</strong></span>
-          <input
-            id="background-intensity"
-            type="range"
-            min="5"
-            max="100"
-            step="5"
-            value={intensity}
-            disabled={busy !== null}
-            onChange={(event) => setIntensity(Number(event.target.value))}
+    <section className={styles.editor} aria-label="Encuadre de la foto">
+      <div className={styles.frame} aria-busy={busy}>
+        {showCut ? (
+          <img src={recorte.dataUrl} alt="Prenda sin fondo" />
+        ) : (
+          <canvas
+            ref={canvasRef}
+            width={CROP_WIDTH}
+            height={CROP_HEIGHT}
+            tabIndex={0}
+            role="img"
+            aria-label="Encuadre de la foto. Las flechas la mueven."
+            data-movible={crop.zoom > 1}
+            onPointerDown={pointerDown}
+            onPointerMove={pointerMove}
+            onPointerUp={pointerEnd}
+            onPointerCancel={pointerEnd}
+            onKeyDown={keyDown}
           />
-        </label>
-        <Button variant="quiet" disabled={busy !== null} onClick={() => void removeBackground()}>
-          {busy === 'cut' ? 'Recortando…' : cutPreview ? 'Probar de nuevo' : 'Quitar fondo'}
-        </Button>
-        {busy === 'cut' && <progress className={styles.progress} aria-label="Procesando el recorte" />}
+        )}
+        {busy && <span className={styles.working}>Quitando fondo…</span>}
       </div>
 
-      {cutPreview && (
-        <div className={styles.preview}>
-          <div className={styles.previewPhoto}>
-            <img src={cutPreview.dataUrl} alt="Vista previa de la prenda con el fondo recortado" />
-          </div>
-          <p className={styles.hint}>Vista previa con transparencia · {Math.ceil(cutPreview.bytes / 1024)} KB guardados como data URL.</p>
-          <div className={styles.actions}>
-            <Button variant="quiet" onClick={() => {
-              if (!original) return
-              setSelected('original')
-              onPhotoChange(original, false)
-            }}>Usar original</Button>
-            <Button variant="quiet" onClick={() => {
-              setSelected('cut')
-              onPhotoChange(cutPreview, true)
-            }}>Usar recorte</Button>
-          </div>
-          <p className={styles.selection}>Selección para guardar: {selected === 'cut' ? 'foto recortada' : 'foto original'}.</p>
-        </div>
+      {recorte ? (
+        <SegmentedControl
+          label="Fondo de la foto"
+          value={sinFondo ? 'sin' : 'con'}
+          onChange={(option) => {
+            window.clearTimeout(timer.current)
+            onChange({ ...value, sinFondo: option === 'sin' })
+          }}
+          options={[{ value: 'sin', label: 'Sin fondo' }, { value: 'con', label: 'Con fondo' }]}
+        />
+      ) : (
+        <Button variant="quiet" disabled={busy || !image} onClick={() => void cutOut(intensity)}>Quitar fondo</Button>
       )}
-      {original && !cutPreview && <p className={styles.selection}>Foto original lista · {Math.ceil(original.bytes / 1024)} KB como data URL.</p>}
-      {error && <p className={styles.error} role="alert">{error} No perdiste los datos del formulario.</p>}
+
+      {!showCut && (
+        <label className={styles.range}>
+          <span>Acercar</span>
+          <input type="range" min="1" max="3" step="0.05" value={crop.zoom} disabled={busy} onChange={(event) => changeCrop(zoomAround(crop, Number(event.target.value)))} />
+        </label>
+      )}
+      {(showCut || (tried && !recorte)) && (
+        <label className={styles.range}>
+          <span>Intensidad</span>
+          <input type="range" min="5" max="100" step="5" value={intensity} disabled={busy} onChange={(event) => changeIntensity(Number(event.target.value))} />
+        </label>
+      )}
+      {message && <p className={styles.message} role="status">{message}</p>}
     </section>
   )
 }

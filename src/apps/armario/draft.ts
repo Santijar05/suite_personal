@@ -1,4 +1,4 @@
-import type { Clima, ColorPrenda, Formalidad, Ocasion, TipoPrenda } from './types'
+import type { Clima, ColorPrenda, Formalidad, Ocasion, Prenda, TipoPrenda } from './types'
 
 export type PrendaDraft = {
   nombre: string
@@ -30,4 +30,9 @@ export function draftAfterSave(previous: PrendaDraft): PrendaDraft {
     formalidad: previous.formalidad,
     nota: '',
   }
+}
+
+export function draftFromPrenda(prenda: Prenda): PrendaDraft {
+  const { nombre, tipo, color, ocasiones, climas, formalidad, nota } = prenda
+  return { nombre, tipo, color, ocasiones: [...ocasiones], climas: [...climas], formalidad, nota }
 }

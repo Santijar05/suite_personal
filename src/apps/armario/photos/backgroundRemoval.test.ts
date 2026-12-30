@@ -1,58 +1,73 @@
 import { describe, expect, it } from 'vitest'
-import { removeBackground, type PixelImage } from './backgroundRemoval'
+import { contentBounds, cutoutProblem, removeBackground, type PixelImage } from './backgroundRemoval'
 
-function image(width: number, height: number, colorAt: (x: number, y: number) => [number, number, number, number?]): PixelImage {
-  const data = new Uint8ClampedArray(width * height * 4)
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      const [r, g, b, a = 255] = colorAt(x, y)
-      const index = (y * width + x) * 4
-      data.set([r, g, b, a], index)
+type Rgb = [number, number, number]
+const SIZE = 120
+
+/** Foto de 120×120 con una prenda cuadrada en el centro (40 a 79). */
+function photo(garment: Rgb, backgroundAt: (x: number, y: number) => Rgb): PixelImage {
+  const data = new Uint8ClampedArray(SIZE * SIZE * 4)
+  for (let y = 0; y < SIZE; y += 1) {
+    for (let x = 0; x < SIZE; x += 1) {
+      const inside = x >= 40 && x < 80 && y >= 40 && y < 80
+      data.set([...(inside ? garment : backgroundAt(x, y)), 255], (y * SIZE + x) * 4)
     }
   }
-  return { width, height, data }
+  return { width: SIZE, height: SIZE, data }
 }
 
-function alphaAt(result: PixelImage, x: number, y: number): number {
-  return result.data[(y * result.width + x) * 4 + 3]
-}
+const shade = (color: Rgb, amount: number) => color.map((value) => value * amount) as Rgb
+const beige: Rgb = [226, 220, 208]
+/** Sombra que se desvanece hasta 25 px a la derecha de la prenda. */
+const withShadow = (x: number, y: number): Rgb => (x >= 80 && x < 105 && y >= 40 && y < 80 ? shade(beige, 0.62 + (x - 80) / 25 * 0.38) : beige)
+const alpha = (image: PixelImage, x: number, y: number) => image.data[(y * SIZE + x) * 4 + 3]
+const GARMENT = (40 * 40) / (SIZE * SIZE)
 
 describe('recorte de fondo', () => {
-  it('quita un fondo liso conectado con los bordes y conserva la prenda central', () => {
-    const original = image(9, 9, (x, y) => (
-      x >= 3 && x <= 5 && y >= 2 && y <= 6 ? [210, 30, 40] : [245, 240, 230]
-    ))
+  it('quita un fondo liso, conserva la prenda y no cambia la foto original', () => {
+    const original = photo([200, 30, 40], () => beige)
     const before = new Uint8ClampedArray(original.data)
-
     const result = removeBackground(original, { intensity: 45 })
 
-    expect(alphaAt(result, 0, 0)).toBe(0)
-    expect(alphaAt(result, 8, 8)).toBe(0)
-    expect(alphaAt(result, 4, 4)).toBe(255)
-    expect(alphaAt(result, 3, 2)).toBe(255)
+    expect(alpha(result, 5, 5)).toBe(0)
+    expect(alpha(result, 60, 60)).toBe(255)
+    expect(result.conservado).toBeCloseTo(GARMENT, 2)
     expect(original.data).toEqual(before)
   })
 
-  it('suaviza el borde sin volver transparente todo el color parecido al fondo', () => {
-    const original = image(3, 3, (x, y) => (x === 1 && y === 1 ? [170, 100, 100] : [100, 100, 100]))
-
-    const result = removeBackground(original, { intensity: 50 })
-
-    expect(alphaAt(result, 1, 1)).toBeGreaterThan(0)
-    expect(alphaAt(result, 1, 1)).toBeLessThan(255)
-    expect(alphaAt(result, 0, 0)).toBe(0)
+  it('quita la sombra que deja la prenda', () => {
+    const result = removeBackground(photo([50, 80, 140], withShadow), { intensity: 45 })
+    expect(alpha(result, 84, 60)).toBe(0)
+    expect(alpha(result, 95, 60)).toBe(0)
+    expect(result.conservado).toBeLessThan(GARMENT * 1.08)
   })
 
-  it('no promete limpiar una textura: deja el fondo difícil que no se parece al estimado y no daña la prenda', () => {
-    const original = image(9, 9, (x, y) => {
-      if (x >= 3 && x <= 5 && y >= 3 && y <= 5) return [20, 40, 180]
-      return (x + y) % 2 === 0 ? [250, 250, 250] : [30, 30, 30]
-    })
+  it('tolera que un lado de la foto esté más iluminado', () => {
+    const result = removeBackground(photo([50, 80, 140], (x, y) => shade(beige, 1.08 - (x + y) / (SIZE * 2) * 0.4)), { intensity: 45 })
+    expect(alpha(result, 2, 2)).toBe(0)
+    expect(alpha(result, 117, 117)).toBe(0)
+    expect(result.conservado).toBeCloseTo(GARMENT, 2)
+  })
 
-    const result = removeBackground(original, { intensity: 35 })
-    const remainingBackground = [0, 1, 2, 6, 7, 8].filter((x) => alphaAt(result, x, 0) > 0)
+  it.each([['gris', [128, 126, 124]], ['negra', [28, 28, 30]]] as [string, Rgb][])('no se come una prenda %s aunque tenga sombra', (_name, color) => {
+    const result = removeBackground(photo(color, withShadow), { intensity: 45 })
+    expect(alpha(result, 60, 60)).toBe(255)
+    expect(result.conservado).toBeCloseTo(GARMENT, 1)
+  })
 
-    expect(remainingBackground.length).toBeGreaterThan(0)
-    expect(alphaAt(result, 4, 4)).toBe(255)
+  it('con prenda blanca sobre fondo claro avisa en vez de guardar una foto vacía', () => {
+    const result = removeBackground(photo([240, 236, 226], () => beige), { intensity: 80 })
+    expect(cutoutProblem(result.conservado)).toBe('sin-prenda')
+  })
+
+  it('con un fondo muy texturizado avisa que no encontró qué quitar', () => {
+    const result = removeBackground(photo([20, 40, 180], (x, y) => ((x >> 2) + (y >> 2)) % 2 ? [250, 250, 250] : [30, 30, 30]), { intensity: 35 })
+    expect(cutoutProblem(result.conservado)).toBe('sin-cambios')
+  })
+
+  it('encuentra el rectángulo que ocupa la prenda', () => {
+    const { x, width, y, height } = contentBounds(removeBackground(photo([200, 30, 40], () => beige), { intensity: 45 }))!
+    expect([x, y]).toEqual([40, 40])
+    expect([width, height]).toEqual([40, 40])
   })
 })

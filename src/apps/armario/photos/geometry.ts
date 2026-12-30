@@ -53,3 +53,18 @@ export function centeredCrop(sourceWidth: number, sourceHeight: number, zoom = 1
     offsetY: -(transform.height - CROP_HEIGHT) / 2 || 0,
   }
 }
+
+/** Dónde dibujar la prenda recortada para que quede centrada y llene el encuadre. */
+export function fitContent(width: number, height: number): { x: number; y: number; width: number; height: number } {
+  const margin = 0.06
+  const scale = Math.min((CROP_WIDTH * (1 - margin * 2)) / width, (CROP_HEIGHT * (1 - margin * 2)) / height, 1.8)
+  const fitted = { width: width * scale, height: height * scale }
+  return { ...fitted, x: (CROP_WIDTH - fitted.width) / 2, y: (CROP_HEIGHT - fitted.height) / 2 }
+}
+
+/** Cambia el zoom sin que se mueva el punto (x, y) del encuadre. */
+export function zoomAround(crop: Crop, zoom: number, x = CROP_WIDTH / 2, y = CROP_HEIGHT / 2): Crop {
+  const next = Math.min(3, Math.max(1, zoom))
+  const ratio = next / crop.zoom
+  return { zoom: next, offsetX: x - (x - crop.offsetX) * ratio, offsetY: y - (y - crop.offsetY) * ratio }
+}

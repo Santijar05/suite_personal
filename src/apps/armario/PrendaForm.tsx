@@ -1,49 +1,56 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '../../core/ui/Button'
 import { LinkButton } from '../../core/ui/LinkButton'
 import { Pill } from '../../core/ui/Pill'
 import { Chaqueta } from '../../core/ui/illustrations'
 import { CLIMA_LABELS, OCASION_LABELS, TIPO_LABELS } from './catalog'
 import { ColorChoices } from './ColorChoices'
-import { draftAfterSave, emptyDraft } from './draft'
+import { draftAfterSave, draftFromPrenda, emptyDraft, type PrendaDraft } from './draft'
+import { sourceFromSaved } from './photos/editor'
 import { PhotoEditor } from './photos/PhotoEditor'
-import { preparePhotoSource, type EncodedPhoto, type PhotoSource } from './photos/photo'
-import { createPrenda } from './store'
-import { CLIMAS, OCASIONES, TIPOS_PRENDA, type Clima, type Formalidad, type Ocasion } from './types'
-import styles from './NuevaPrendaPage.module.css'
+import { finalPhoto, startPhoto, type PhotoState } from './photos/photoState'
+import { preparePhotoSource, type PhotoSource } from './photos/photo'
+import { createPrenda, updatePrenda, type PrendaInput } from './store'
+import { CLIMAS, OCASIONES, TIPOS_PRENDA, type Clima, type Formalidad, type Ocasion, type Prenda } from './types'
+import styles from './PrendaForm.module.css'
 
 function toggle<T>(values: T[], value: T): T[] {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value]
 }
 
-export function NuevaPrendaPage() {
+/** "Agregar calzado" desde Outfit de hoy llega con los datos que ya se saben. */
+function draftFromSearch(search: URLSearchParams): PrendaDraft {
+  return {
+    ...emptyDraft,
+    tipo: TIPOS_PRENDA.find((tipo) => tipo === search.get('tipo')) ?? null,
+    ocasiones: OCASIONES.filter((ocasion) => ocasion === search.get('ocasion')),
+    climas: CLIMAS.filter((clima) => clima === search.get('clima')),
+  }
+}
+
+/** Crea una prenda, o edita la que recibe. */
+export function PrendaForm({ prenda }: { prenda?: Prenda }) {
   const navigate = useNavigate()
+  const [search] = useSearchParams()
   const savingRef = useRef(false)
-  const [draft, setDraft] = useState(emptyDraft)
-  const [source, setSource] = useState<PhotoSource | null>(null)
-  const [sourceVersion, setSourceVersion] = useState(0)
-  const [photo, setPhoto] = useState<EncodedPhoto | null>(null)
-  const [fotoRecortada, setFotoRecortada] = useState(false)
+  const [draft, setDraft] = useState(() => (prenda ? draftFromPrenda(prenda) : draftFromSearch(search)))
+  const [photo, setPhoto] = useState<PhotoState | null>(null)
+  const [photoVersion, setPhotoVersion] = useState(0)
   const [reading, setReading] = useState(false)
   const [photoBusy, setPhotoBusy] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
 
-  async function selectPhoto(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
+  async function openPhoto(read: () => Promise<PhotoSource>) {
     setReading(true)
     setError('')
     setStatus('')
     try {
-      const prepared = await preparePhotoSource(file)
-      setSource(prepared)
-      setSourceVersion((version) => version + 1)
-      setPhoto(null)
-      setFotoRecortada(false)
+      const source = await read()
+      setPhoto(startPhoto(source))
+      setPhotoVersion((version) => version + 1)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'No pude leer esta foto. Prueba con otro archivo.')
     } finally {
@@ -51,49 +58,39 @@ export function NuevaPrendaPage() {
     }
   }
 
-  function validationError(): string {
-    if (!source) return 'Añade una foto para continuar.'
-    if (!photo) return 'Aplica el encuadre 4:5 para dejar la foto lista.'
-    if (!draft.nombre.trim() || !draft.tipo || !draft.color || draft.ocasiones.length === 0 || draft.climas.length === 0 || !draft.formalidad) {
-      return 'Completa nombre, tipo, color, al menos una ocasión, un clima y la formalidad.'
-    }
-    return ''
+  function selectPhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (file) void openPhoto(() => preparePhotoSource(file))
   }
 
   async function save(addAnother: boolean) {
-    if (savingRef.current || photoBusy) return
-    const invalid = validationError()
-    if (invalid) {
-      setError(invalid)
+    if (savingRef.current || photoBusy || reading) return
+    const { nombre, tipo, color, ocasiones, climas, formalidad, nota } = draft
+    if (!photo && !prenda) {
+      setError('Añade una foto para continuar.')
       return
     }
-    if (!photo || !draft.tipo || !draft.color || !draft.formalidad) return
+    if (!nombre.trim() || !tipo || !color || ocasiones.length === 0 || climas.length === 0 || !formalidad) {
+      setError('Completa nombre, tipo, color, al menos una ocasión, un clima y la formalidad.')
+      return
+    }
 
     savingRef.current = true
     setSaving(true)
     setError('')
     setStatus('')
     try {
-      const saved = await createPrenda({
-        foto: photo.dataUrl,
-        fotoRecortada,
-        nombre: draft.nombre.trim(),
-        tipo: draft.tipo,
-        color: draft.color,
-        ocasiones: draft.ocasiones,
-        climas: draft.climas,
-        formalidad: draft.formalidad,
-        nota: draft.nota.trim(),
-      })
+      const foto = photo ? await finalPhoto(photo) : { foto: prenda!.foto, fotoRecortada: prenda!.fotoRecortada }
+      const input: PrendaInput = { ...foto, nombre: nombre.trim(), tipo, color, ocasiones, climas, formalidad, nota: nota.trim() }
+      const saved = prenda ? await updatePrenda(prenda.id, input) : await createPrenda(input)
       if (addAnother) {
         setDraft(draftAfterSave(draft))
-        setSource(null)
         setPhoto(null)
-        setFotoRecortada(false)
         setStatus(`${saved.nombre} quedó guardada. Ya puedes añadir otra.`)
         window.scrollTo(0, 0)
       } else {
-        navigate(`/armario/prenda/${saved.id}`)
+        navigate(`/armario/prenda/${saved.id}`, { replace: Boolean(prenda) })
       }
     } catch {
       setError('No pude guardar la prenda. Tus datos siguen aquí; inténtalo de nuevo.')
@@ -111,47 +108,37 @@ export function NuevaPrendaPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <LinkButton to="/armario" variant="quiet">Volver</LinkButton>
-        <div>
-          <p className={styles.eyebrow}>Una pieza a la vez</p>
-          <h1>Nueva prenda</h1>
-        </div>
+        <h1>{prenda ? 'Editar prenda' : 'Nueva prenda'}</h1>
+        <LinkButton to={prenda ? `/armario/prenda/${prenda.id}` : '/armario'} variant="quiet">Cancelar</LinkButton>
       </header>
+      {status && <p className={styles.status} role="status">{status}</p>}
 
-      <form className={styles.form} onSubmit={submit}>
-        <section className={styles.photoSection} aria-labelledby="photo-title">
-          <div className={styles.sectionHeading}>
-            <h2 id="photo-title">Foto</h2>
-            <p>Prenda estirada, fondo liso de un color distinto y buena luz.</p>
-          </div>
-          <div className={styles.fileChoices}>
-            <label className={styles.fileChoice}>
-              <input type="file" accept="image/*" capture="environment" onChange={(event) => void selectPhoto(event)} disabled={reading} />
-              Cámara
-            </label>
-            <label className={styles.fileChoice}>
-              <input type="file" accept="image/*" onChange={(event) => void selectPhoto(event)} disabled={reading} />
-              Galería
-            </label>
-          </div>
-          {reading && <progress className={styles.reading} aria-label="Leyendo y reduciendo la foto" />}
-          {!source && !reading && (
+      <form className={styles.form} onSubmit={submit} noValidate>
+        <section className={styles.photoSection} aria-label="Foto">
+          {photo ? (
+            <PhotoEditor key={photoVersion} value={photo} onBusyChange={setPhotoBusy} onChange={setPhoto} />
+          ) : prenda ? (
+            <img className={styles.savedPhoto} src={prenda.foto} alt={prenda.nombre} />
+          ) : (
             <div className={styles.photoEmpty}>
               <Chaqueta />
-              <p>La foto aparecerá aquí, ya reducida para no ocupar memoria de más.</p>
+              <p>Prenda estirada, fondo liso de un color distinto y buena luz.</p>
             </div>
           )}
-          {source && (
-            <PhotoEditor
-              key={sourceVersion}
-              source={source}
-              onBusyChange={setPhotoBusy}
-              onPhotoChange={(next, recortada) => {
-                setPhoto(next)
-                setFotoRecortada(recortada)
-              }}
-            />
-          )}
+          {reading && <progress className={styles.reading} aria-label="Leyendo la foto" />}
+          <div className={styles.fileChoices}>
+            <label className={styles.fileChoice}>
+              <input type="file" accept="image/*" capture="environment" onChange={selectPhoto} disabled={reading || saving} />
+              {photo || prenda ? 'Tomar otra' : 'Cámara'}
+            </label>
+            <label className={styles.fileChoice}>
+              <input type="file" accept="image/*" onChange={selectPhoto} disabled={reading || saving} />
+              Galería
+            </label>
+            {prenda && !photo && !prenda.fotoRecortada && (
+              <Button variant="quiet" className={styles.adjust} disabled={reading} onClick={() => void openPhoto(() => sourceFromSaved(prenda.foto))}>Encuadrar o quitar fondo</Button>
+            )}
+          </div>
         </section>
 
         <div className={styles.textField}>
@@ -159,7 +146,7 @@ export function NuevaPrendaPage() {
           <input
             id="garment-name"
             value={draft.nombre}
-            required
+            aria-required
             maxLength={80}
             autoComplete="off"
             onChange={(event) => setDraft((current) => ({ ...current, nombre: event.target.value }))}
@@ -182,8 +169,7 @@ export function NuevaPrendaPage() {
         </fieldset>
 
         <fieldset className={styles.field}>
-          <legend>Ocasiones</legend>
-          <p className={styles.hint}>Puedes elegir varias.</p>
+          <legend>Ocasiones <span className={styles.optional}>(una o varias)</span></legend>
           <div className={styles.pills}>
             {OCASIONES.map((ocasion) => (
               <Pill key={ocasion} active={draft.ocasiones.includes(ocasion)} onClick={() => setDraft((current) => ({ ...current, ocasiones: toggle<Ocasion>(current.ocasiones, ocasion) }))}>
@@ -194,8 +180,7 @@ export function NuevaPrendaPage() {
         </fieldset>
 
         <fieldset className={styles.field}>
-          <legend>Clima</legend>
-          <p className={styles.hint}>Puedes elegir varios.</p>
+          <legend>Clima <span className={styles.optional}>(uno o varios)</span></legend>
           <div className={styles.pills}>
             {CLIMAS.map((clima) => (
               <Pill key={clima} active={draft.climas.includes(clima)} onClick={() => setDraft((current) => ({ ...current, climas: toggle<Clima>(current.climas, clima) }))}>
@@ -206,7 +191,7 @@ export function NuevaPrendaPage() {
         </fieldset>
 
         <fieldset className={styles.field}>
-          <legend>Formalidad</legend>
+          <legend>Formalidad <span className={styles.optional}>(5 es lo más formal)</span></legend>
           <div className={styles.pills} role="group" aria-label="Formalidad de 1 a 5">
             {([1, 2, 3, 4, 5] as Formalidad[]).map((level) => (
               <Pill key={level} active={draft.formalidad === level} aria-label={`Formalidad ${level} de 5`} onClick={() => setDraft((current) => ({ ...current, formalidad: level }))}>
@@ -214,7 +199,6 @@ export function NuevaPrendaPage() {
               </Pill>
             ))}
           </div>
-          <p className={styles.hint}>1 es muy informal; 5 es formal.</p>
         </fieldset>
 
         <div className={styles.textField}>
@@ -229,11 +213,10 @@ export function NuevaPrendaPage() {
           />
         </div>
 
-        {error && <p className={styles.error} role="alert">{error} Los datos que escribiste se conservan.</p>}
-        {status && <p className={styles.status} role="status">{status}</p>}
+        {error && <p className={styles.error} role="alert">{error}</p>}
         <div className={styles.saveActions}>
-          <Button variant="quiet" disabled={saving || photoBusy} onClick={() => void save(true)}>Guardar y agregar otra</Button>
-          <Button type="submit" disabled={saving || photoBusy}>{saving ? 'Guardando…' : 'Guardar prenda'}</Button>
+          {!prenda && <Button variant="quiet" disabled={saving || photoBusy} onClick={() => void save(true)}>Guardar y agregar otra</Button>}
+          <Button type="submit" disabled={saving || photoBusy}>{saving ? 'Guardando…' : prenda ? 'Guardar cambios' : 'Guardar prenda'}</Button>
         </div>
       </form>
     </div>

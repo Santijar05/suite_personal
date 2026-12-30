@@ -148,4 +148,19 @@ describe('pantallas iniciales del armario', () => {
     expect(await db.outfits.get('outfit-1')).toEqual(outfit)
     expect(container.querySelector('h1')?.textContent).toBe('Armario')
   })
+
+  it('edita los datos sin volver a subir la foto', async () => {
+    await db.prendas.put(prenda('camiseta', 'Camiseta azul', { vecesUsada: 7 }))
+    await open('/armario/prenda/camiseta/editar')
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)) })
+
+    await click(buttonNamed('Trabajo'))
+    await act(async () => {
+      container.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+      await new Promise((resolve) => setTimeout(resolve, 40))
+    })
+
+    expect(await db.prendas.get('camiseta')).toMatchObject({ foto: photo, ocasiones: ['casual', 'universidad', 'trabajo'], vecesUsada: 7 })
+    expect(container.querySelector('h1')?.textContent).toBe('Camiseta azul')
+  })
 })

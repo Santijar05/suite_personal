@@ -4,6 +4,7 @@ import { BottomSheet } from '../../core/ui/BottomSheet'
 import { Button } from '../../core/ui/Button'
 import { EmptyState } from '../../core/ui/EmptyState'
 import { LinkButton } from '../../core/ui/LinkButton'
+import { IconoCuadricula, IconoFiltros, IconoLista, IconoPerchero } from '../../core/ui/icons'
 import { Pill } from '../../core/ui/Pill'
 import { SegmentedControl } from '../../core/ui/SegmentedControl'
 import { Chaqueta } from '../../core/ui/illustrations'
@@ -15,15 +16,20 @@ import styles from './ArmarioPage.module.css'
 
 type Vista = 'catalogo' | 'perchero' | 'lista'
 
+// Al volver de una prenda, el armario sigue como se dejó.
+let remembered: { filters: PrendaFilters; vista: Vista } = { filters: {}, vista: 'catalogo' }
+
 function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
   return <fieldset className={styles.filterGroup}><legend>{title}</legend>{children}</fieldset>
 }
 
 export function ArmarioPage() {
   const [prendas, setPrendas] = useState<Prenda[] | null>(null)
-  const [filters, setFilters] = useState<PrendaFilters>({})
-  const [vista, setVista] = useState<Vista>('catalogo')
+  const [filters, setFilters] = useState<PrendaFilters>(remembered.filters)
+  const [vista, setVista] = useState<Vista>(remembered.vista)
   const [sheetOpen, setSheetOpen] = useState(false)
+
+  useEffect(() => { remembered = { filters, vista } }, [filters, vista])
 
   useEffect(() => {
     let active = true
@@ -53,13 +59,8 @@ export function ArmarioPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <div>
-          <p className={styles.count}>{prendas.length} {prendas.length === 1 ? 'prenda' : 'prendas'}</p>
-          <h1>Armario</h1>
-        </div>
-        <Button variant="quiet" onClick={() => setSheetOpen(true)} aria-haspopup="dialog">
-          Filtros{extraCount > 0 ? ` (${extraCount})` : ''}
-        </Button>
+        <h1>Armario</h1>
+        <p className={styles.count}>{prendas.length} {prendas.length === 1 ? 'prenda' : 'prendas'}</p>
       </header>
 
       <div className={styles.typeFilters} role="group" aria-label="Filtrar por tipo">
@@ -71,16 +72,21 @@ export function ArmarioPage() {
         ))}
       </div>
 
-      <SegmentedControl<Vista>
-        label="Vista del armario"
-        value={vista}
-        onChange={setVista}
-        options={[
-          { value: 'catalogo', label: 'Catálogo' },
-          { value: 'perchero', label: 'Perchero' },
-          { value: 'lista', label: 'Lista' },
-        ]}
-      />
+      <div className={styles.tools}>
+        <Button variant="quiet" className={styles.filterButton} onClick={() => setSheetOpen(true)} aria-haspopup="dialog">
+          <IconoFiltros /> Filtros{extraCount > 0 ? ` (${extraCount})` : ''}
+        </Button>
+        <SegmentedControl<Vista>
+          label="Vista del armario"
+          value={vista}
+          onChange={setVista}
+          options={[
+            { value: 'catalogo', label: 'Catálogo', icon: <IconoCuadricula /> },
+            { value: 'perchero', label: 'Perchero', icon: <IconoPerchero /> },
+            { value: 'lista', label: 'Lista', icon: <IconoLista /> },
+          ]}
+        />
+      </div>
 
       {filtered.length > 0 ? (
         <ul className={`${styles.collection} ${viewClass}`} role="list">
