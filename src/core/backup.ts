@@ -101,3 +101,15 @@ export async function replaceFromBackup(backup: ValidatedBackup, options: Replac
   })
   return getBackupCounts(backup)
 }
+
+const REMINDER_AFTER = 14 * 24 * 60 * 60 * 1000
+
+export type BackupReminder = 'never' | 'stale' | null
+
+export async function getBackupReminder(now = Date.now()): Promise<BackupReminder> {
+  const counts = await Promise.all(TABLE_NAMES.filter((table) => table !== 'ajustes').map((table) => tableFor(table).count()))
+  if (!counts.some((count) => count > 0)) return null
+  const lastBackup = (await db.ajustes.get('ajustes'))?.ultimaFechaRespaldo
+  if (!lastBackup) return 'never'
+  return now - lastBackup > REMINDER_AFTER ? 'stale' : null
+}

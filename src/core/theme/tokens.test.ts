@@ -1,51 +1,48 @@
 import { describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import css from './tokens.css?raw'
+import { THEMES } from './themes'
 
-const css = readFileSync(resolve(__dirname, 'tokens.css'), 'utf-8')
-
-function extractTokens(cssText: string, themeSelector: string): Record<string, string> {
-  const tokens: Record<string, string> = {}
-  const themeRegex = new RegExp(`${themeSelector}\\s*\\{([^}]+)\\}`, 's')
-  const match = cssText.match(themeRegex)
-  if (!match) return tokens
-
-  const content = match[1]
-  const tokenRegex = /(--[\w-]+)\s*:\s*([^;]+);/g
-  let tokenMatch
-  while ((tokenMatch = tokenRegex.exec(content)) !== null) {
-    tokens[tokenMatch[1].trim()] = tokenMatch[2].trim()
-  }
-  return tokens
+function tokensOf(theme: string): Record<string, string> {
+  const block = css.match(new RegExp(`\\[data-tema='${theme}'\\]\\s*\\{([^}]+)\\}`))?.[1] ?? ''
+  return Object.fromEntries([...block.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()]))
 }
 
-describe('Design tokens', () => {
-  it('Claro defines --accion #1B1B1B and --acento #2F5BEA', () => {
-    const tokens = extractTokens(css, "\\[data-tema='claro'\\]")
-    expect(tokens['--accion']).toBe('#1b1b1b')
-    expect(tokens['--acento']).toBe('#2f5bea')
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5]
+    .map((start) => parseInt(hex.slice(start, start + 2), 16) / 255)
+    .map((channel) => (channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+function contrast(a: string, b: string) {
+  const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y)
+  return (light + 0.05) / (dark + 0.05)
+}
+
+describe('tokens de los temas', () => {
+  it('todos los temas definen exactamente los mismos tokens', () => {
+    const names = Object.keys(tokensOf('claro')).sort()
+    expect(names.length).toBeGreaterThan(20)
+    for (const theme of THEMES) expect(Object.keys(tokensOf(theme)).sort()).toEqual(names)
   })
 
-  it('Papel defines --radio-pill 4px and --borde-grueso 1px', () => {
-    const tokens = extractTokens(css, "\\[data-tema='papel'\\]")
-    expect(tokens['--radio-pill']).toBe('4px')
-    expect(tokens['--borde-grueso']).toBe('1px')
+  it.each(THEMES)('%s: el texto llega a 4.5:1', (theme) => {
+    const t = tokensOf(theme)
+    const pairs = [
+      ['--texto', '--bg'], ['--texto', '--superficie'], ['--texto', '--hundido'],
+      ['--texto-suave', '--bg'], ['--texto-suave', '--superficie'],
+      ['--acento', '--bg'], ['--acento', '--superficie'],
+      ['--accion-texto', '--accion'],
+      ['--bloque-texto', '--bloque'], ['--bloque-suave', '--bloque'],
+    ]
+    for (const [front, back] of pairs) expect(contrast(t[front], t[back]), `${front} sobre ${back}`).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('Retro defines --radio-pill 0px and --borde-grueso 2px', () => {
-    const tokens = extractTokens(css, "\\[data-tema='retro'\\]")
-    expect(tokens['--radio-pill']).toBe('0px')
-    expect(tokens['--borde-grueso']).toBe('2px')
-  })
-
-  it('All themes define app color tokens', () => {
-    const appTokens = ['--app-armario', '--app-enfoque', '--app-prestamos', '--app-radar', '--app-ambiente']
-    for (const theme of ['claro', 'oscuro', 'papel', 'retro']) {
-      const tokens = extractTokens(css, `\\[data-tema='${theme}'\\]`)
-      for (const token of appTokens) {
-        expect(tokens[token]).toBeDefined()
-        expect(tokens[token]).not.toBe('')
-      }
+  it.each(THEMES)('%s: los colores de las apps llegan a 3:1 en iconos', (theme) => {
+    const t = tokensOf(theme)
+    for (const name of Object.keys(t).filter((key) => key.startsWith('--app-'))) {
+      expect(contrast(t[name], t['--superficie']), name).toBeGreaterThanOrEqual(3)
+      expect(contrast(t[name], t['--hundido']), `${name} activo`).toBeGreaterThanOrEqual(3)
     }
   })
 })

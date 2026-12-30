@@ -46,6 +46,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.tema = theme
     document.documentElement.style.colorScheme = theme === 'oscuro' || theme === 'retro' ? 'dark' : 'light'
+    const background = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
+    if (background) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background)
   }, [theme])
 
   const value = useMemo<ThemeContextValue>(() => ({
@@ -63,8 +65,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
           actualizadoEn: now,
           creadoEn: settings?.creadoEn ?? now,
         })
-      }).catch((err) => {
-        console.error('Error guardando tema:', err)
+      }).catch((error) => {
+        console.error('Error guardando tema:', error)
       })
     },
   }), [theme])

@@ -1,14 +1,10 @@
-import { ContentCard } from '../../core/ui/ContentCard'
-import { RadarIllustration } from '../../core/ui/Illustrations'
+import { EmptyState } from '../../core/ui/EmptyState'
+import { Orbitas } from '../../core/ui/illustrations'
 
 export function RadarEmpty() {
   return (
-    <ContentCard className="empty-card">
-      <div className="empty-content">
-        <RadarIllustration size={200} />
-        <h2>Radar</h2>
-        <p>Añade a tu primer amigo</p>
-      </div>
-    </ContentCard>
+    <EmptyState title="Radar" description="Aquí vas a saber a quién le debes un mensaje." color="--app-radar">
+      <Orbitas />
+    </EmptyState>
   )
 }

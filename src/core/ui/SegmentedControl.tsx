@@ -1,32 +1,24 @@
-import styles from './SegmentedControl.module.css'
+import { useId } from 'react'
+import styles from './ui.module.css'
 
-export interface SegmentedControlProps {
-  options: { value: string; label: string }[]
-  value: string
-  onChange: (value: string) => void
-  ariaLabel: string
-  className?: string
+type SegmentedControlProps<T extends string> = {
+  label: string
+  options: { value: T; label: string }[]
+  value: T
+  onChange: (value: T) => void
 }
 
-export function SegmentedControl({ options, value, onChange, ariaLabel, className = '' }: SegmentedControlProps) {
+export function SegmentedControl<T extends string>({ label, options, value, onChange }: SegmentedControlProps<T>) {
+  const name = useId()
   return (
-    <fieldset className={`${styles.fieldset} ${className}`} aria-label={ariaLabel}>
-      <legend className={styles.legend}>{ariaLabel}</legend>
-      <div className={styles.segmentedControl} role="radiogroup" aria-label={ariaLabel}>
-        {options.map((option) => (
-          <label key={option.value} className={`${styles.option} ${value === option.value ? styles.active : ''}`}>
-            <input
-              type="radio"
-              name={ariaLabel}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-              className={styles.input}
-            />
-            <span className={styles.label}>{option.label}</span>
-          </label>
-        ))}
-      </div>
+    <fieldset className={styles.segmented}>
+      <legend className="visually-hidden">{label}</legend>
+      {options.map((option) => (
+        <label key={option.value} className={styles.segment}>
+          <input type="radio" name={name} value={option.value} checked={value === option.value} onChange={() => onChange(option.value)} className="visually-hidden" />
+          <span>{option.label}</span>
+        </label>
+      ))}
     </fieldset>
   )
 }

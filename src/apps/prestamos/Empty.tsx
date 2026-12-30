@@ -1,14 +1,10 @@
-import { ContentCard } from '../../core/ui/ContentCard'
-import { PrestamosIllustration } from '../../core/ui/Illustrations'
+import { EmptyState } from '../../core/ui/EmptyState'
+import { Balanza } from '../../core/ui/illustrations'
 
 export function PrestamosEmpty() {
   return (
-    <ContentCard className="empty-card">
-      <div className="empty-content">
-        <PrestamosIllustration size={200} />
-        <h2>Préstamos</h2>
-        <p>Registra tu primer préstamo</p>
-      </div>
-    </ContentCard>
+    <EmptyState title="Préstamos" description="Aquí quedará qué prestaste, a quién y desde cuándo." color="--app-prestamos">
+      <Balanza />
+    </EmptyState>
   )
 }

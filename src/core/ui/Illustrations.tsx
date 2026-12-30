@@ -1,6 +1,0 @@
-export { ArmarioIllustration } from './illustrations/ArmarioIllustration'
-export { EnfoqueIllustration } from './illustrations/EnfoqueIllustration'
-export { PrestamosIllustration } from './illustrations/PrestamosIllustration'
-export { RadarIllustration } from './illustrations/RadarIllustration'
-export { AmbienteIllustration } from './illustrations/AmbienteIllustration'
-export { SuiteMonograma } from './illustrations/SuiteMonograma'

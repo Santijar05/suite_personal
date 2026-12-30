@@ -1,0 +1,68 @@
+.greeting { margin-block-end: var(--espacio-3); font-size: var(--titulo-xl); }
+.reminder { margin-block: calc(var(--espacio-2) * -1) var(--espacio-3); color: var(--texto-suave); font-size: var(--texto-s); }
+.reminder a { display: inline-flex; min-block-size: var(--toque); align-items: center; color: var(--acento); font-weight: 600; }
+
+.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--espacio-3); }
+.tile {
+  position: relative;
+  display: flex;
+  min-block-size: 136px;
+  align-items: flex-end;
+  overflow: hidden;
+  border: var(--grosor) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  padding: var(--espacio-4);
+  background: var(--superficie);
+  color: var(--texto);
+  text-decoration: none;
+  transition: transform var(--rapido) ease, border-color var(--rapido) ease;
+}
+@media (hover: hover) { .tile:hover { border-color: var(--texto-suave); } }
+.tile:active { transform: scale(0.98); }
+.tile > svg { position: absolute; }
+.text { position: relative; display: grid; gap: 2px; }
+.name { font-size: var(--titulo-s); }
+.invitation { color: var(--texto-suave); font-size: var(--texto-xs); line-height: 1.35; }
+
+.armario { grid-column: 1 / -1; min-block-size: 212px; align-items: flex-start; padding: var(--espacio-5); }
+.armario .name { font-size: var(--titulo-l); }
+.armario .invitation { max-inline-size: 8rem; font-size: var(--texto-s); }
+.jacket { inset-block-start: 10px; inset-inline-end: -22px; inline-size: 232px; }
+.pieces { position: absolute; inset-block-end: var(--espacio-4); inset-inline-start: var(--espacio-5); display: flex; gap: var(--espacio-2); }
+.pieces span { display: grid; inline-size: 60px; aspect-ratio: 1; place-items: center; border-radius: 50%; background: var(--hundido); }
+.pieces svg { inline-size: 40px; }
+
+.enfoque { grid-column: span 3; }
+.ring { inset-block-start: -30px; inset-inline-end: -28px; inline-size: 128px; }
+.prestamos { grid-column: span 2; }
+.scale { inset-block-start: 12px; inset-inline-start: 16%; inline-size: 66%; }
+.radar { grid-column: span 2; }
+.orbits { inset-block-start: -46px; inset-inline-end: -38px; inline-size: 150px; }
+.ambiente { grid-column: span 3; border-color: var(--bloque); background: var(--bloque); color: var(--bloque-texto); }
+.ambiente .invitation { color: var(--bloque-suave); }
+/* Sobre el bloque oscuro, el color de la app se aclara hacia el del texto. */
+.ambiente .waves { --color-app: color-mix(in srgb, var(--app-ambiente) 55%, var(--bloque-texto)); inset-block-start: 2px; inset-inline: -6%; inline-size: 112%; block-size: 70px; }
+
+.entrance > *, .entrance .tile { animation: entrar var(--normal) var(--curva) backwards; }
+.entrance .tile:nth-child(1) { animation-delay: 40ms; }
+.entrance .tile:nth-child(2) { animation-delay: 80ms; }
+.entrance .tile:nth-child(3) { animation-delay: 120ms; }
+.entrance .tile:nth-child(4) { animation-delay: 150ms; }
+.entrance .tile:nth-child(5) { animation-delay: 180ms; }
+@keyframes entrar { from { opacity: 0; transform: translateY(14px); } }
+@keyframes entrarSinMover { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .entrance > *, .entrance .tile { animation-name: entrarSinMover; } }
+
+@media (min-width: 600px) {
+  .tile { min-block-size: 200px; padding: var(--espacio-5); }
+  .name { font-size: var(--titulo-m); }
+  .invitation { font-size: var(--texto-s); }
+  .armario { min-block-size: 320px; }
+  .jacket { inset-inline-end: 40px; inline-size: 320px; }
+  .armario .invitation { max-inline-size: none; font-size: var(--texto-m); }
+  .ambiente .waves { block-size: 124px; }
+  .pieces span { inline-size: 88px; }
+  .pieces svg { inline-size: 58px; }
+  .ring, .orbits { inline-size: 210px; }
+  .scale { inset-inline-start: 16%; inline-size: 62%; }
+}

@@ -1,36 +1,44 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { Home } from './Home'
-import { Settings } from './Settings'
-import { Navigation } from './Navigation'
-import styles from './shell.module.css'
+import { useEffect, type MouseEvent } from 'react'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { AmbienteEmpty } from '../apps/ambiente/Empty'
 import { ArmarioEmpty } from '../apps/armario/Empty'
 import { EnfoqueEmpty } from '../apps/enfoque/Empty'
 import { PrestamosEmpty } from '../apps/prestamos/Empty'
 import { RadarEmpty } from '../apps/radar/Empty'
-import { AmbienteEmpty } from '../apps/ambiente/Empty'
+import { DESTINATIONS } from './apps'
+import { Home } from './Home'
+import { Navigation } from './Navigation'
+import { Settings } from './Settings'
+import styles from './AppShell.module.css'
 
-const navigation = [
-  { label: 'Armario', path: '/armario' },
-  { label: 'Enfoque', path: '/enfoque' },
-  { label: 'Préstamos', path: '/prestamos' },
-  { label: 'Radar', path: '/radar' },
-  { label: 'Ambiente', path: '/ambiente' },
-  { label: 'Ajustes', path: '/ajustes' },
-]
-
-function PageTitle() {
-  const location = useLocation()
-  const current = navigation.find((item) => item.path === location.pathname)
-  document.title = current ? `${current.label} | Suite personal` : 'Suite personal'
-  return null
+function focusMain(event: MouseEvent<HTMLAnchorElement>) {
+  // Con HashRouter, dejar que el enlace actúe cambiaría de pantalla.
+  event.preventDefault()
+  document.getElementById('main-content')?.focus()
 }
 
 export function AppShell() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    const current = DESTINATIONS.find((item) => item.path === pathname)
+    document.title = current ? `${current.label} | Suite personal` : 'Suite personal'
+    window.scrollTo(0, 0)
+  }, [pathname])
+
   return (
     <div className={styles.app}>
-      <a className={styles.skipLink} href="#main-content">Saltar al contenido</a>
-      <PageTitle />
-      <main id="main-content" className={styles.main} tabIndex={-1}>
+      <a className={styles.skipLink} href="#main-content" onClick={focusMain}>Saltar al contenido</a>
+      <header className={styles.bar}>
+        <Link to="/" className={styles.brand} aria-label="Suite, ir a inicio">
+          <span className={styles.mark} aria-hidden="true">
+            {DESTINATIONS.slice(0, 5).map(({ path, color }) => <span key={path} style={{ background: `var(${color})` }} />)}
+          </span>
+          suite
+        </Link>
+        <time className={styles.date}>{new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}</time>
+      </header>
+      <main id="main-content" key={pathname} className={styles.main} tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/armario" element={<ArmarioEmpty />} />

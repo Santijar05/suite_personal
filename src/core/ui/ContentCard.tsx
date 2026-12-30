@@ -1,19 +1,6 @@
-import styles from './ContentCard.module.css'
-import type { HTMLAttributes, ReactNode } from 'react'
+import type { HTMLAttributes } from 'react'
+import styles from './ui.module.css'
 
-export interface ContentCardProps extends HTMLAttributes<HTMLDivElement> {
-  children: ReactNode
-  className?: string
-  hoverable?: boolean
-}
-
-export function ContentCard({ children, className = '', hoverable = false, ...props }: ContentCardProps) {
-  return (
-    <div
-      className={`${styles.card} ${hoverable ? styles.hoverable : ''} ${className}`}
-      {...props}
-    >
-      {children}
-    </div>
-  )
+export function ContentCard({ className = '', ...props }: HTMLAttributes<HTMLElement>) {
+  return <section className={`${styles.card} ${className}`} {...props} />
 }

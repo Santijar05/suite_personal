@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { exportBackup } from '../core/backup'
 import { db } from '../core/db'
-import { importBackup } from './Settings'
+import { importBackup } from './importBackup'
 
 describe('importación desde ajustes', () => {
   beforeEach(async () => {

@@ -1,14 +1,10 @@
-import { ContentCard } from '../../core/ui/ContentCard'
-import { EnfoqueIllustration } from '../../core/ui/Illustrations'
+import { EmptyState } from '../../core/ui/EmptyState'
+import { Anillo } from '../../core/ui/illustrations'
 
 export function EnfoqueEmpty() {
   return (
-    <ContentCard className="empty-card">
-      <div className="empty-content">
-        <EnfoqueIllustration size={200} />
-        <h2>Enfoque</h2>
-        <p>Inicia tu primera sesión</p>
-      </div>
-    </ContentCard>
+    <EmptyState title="Enfoque" description="Aquí vas a ver a dónde se va tu tiempo, proyecto por proyecto." color="--app-enfoque">
+      <Anillo />
+    </EmptyState>
   )
 }

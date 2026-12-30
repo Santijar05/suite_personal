@@ -1,0 +1,11 @@
+.svg { display: block; overflow: visible; }
+.base { fill: var(--color-app); }
+.sombra { fill: color-mix(in srgb, var(--color-app) 80%, black); }
+.luz { fill: color-mix(in srgb, var(--color-app) 78%, white); }
+.costura { fill: none; stroke: color-mix(in srgb, var(--color-app) 60%, black); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.puntada { composes: costura; stroke-dasharray: 3 4; stroke-width: 1; }
+.tinta { fill: var(--texto); }
+.papel { fill: var(--superficie); }
+.trazo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tenue { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; opacity: 0.28; }
+.color { fill: none; stroke: var(--color-app); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

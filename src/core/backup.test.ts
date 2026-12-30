@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   exportBackup,
   getBackupFilename,
+  getBackupReminder,
   parseBackup,
   replaceFromBackup,
 } from './backup'
@@ -99,5 +100,31 @@ describe('respaldo completo', () => {
     expect(await snapshot()).not.toEqual(before)
     expect((await db.table('personas').get('personas-1'))?.nombre).toBe('otra cosa')
     expect((await db.table('ajustes').get('ajustes'))?.nombre).toBe('otra cosa')
+  })
+})
+
+describe('recordatorio de respaldo', () => {
+  const day = 24 * 60 * 60 * 1000
+
+  beforeEach(async () => {
+    await db.delete()
+    await db.open()
+  })
+
+  it('no aparece mientras no haya datos en las apps', async () => {
+    await db.ajustes.put({ id: 'ajustes', tema: 'papel' })
+    expect(await getBackupReminder()).toBeNull()
+  })
+
+  it('aparece si hay datos y nunca se ha guardado un respaldo', async () => {
+    await db.personas.put({ id: 'persona-1' })
+    expect(await getBackupReminder()).toBe('never')
+  })
+
+  it('aparece solo cuando el último respaldo tiene más de 14 días', async () => {
+    await db.prendas.put({ id: 'prenda-1' })
+    await db.ajustes.put({ id: 'ajustes', ultimaFechaRespaldo: 0 + day })
+    expect(await getBackupReminder(15 * day)).toBeNull()
+    expect(await getBackupReminder(15 * day + 1)).toBe('stale')
   })
 })

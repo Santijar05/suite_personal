@@ -1,14 +1,10 @@
-import { ContentCard } from '../../core/ui/ContentCard'
-import { AmbienteIllustration } from '../../core/ui/Illustrations'
+import { EmptyState } from '../../core/ui/EmptyState'
+import { Ondas } from '../../core/ui/illustrations'
 
 export function AmbienteEmpty() {
   return (
-    <ContentCard className="empty-card">
-      <div className="empty-content">
-        <AmbienteIllustration size={200} />
-        <h2>Ambiente</h2>
-        <p>Crea tu primera mezcla</p>
-      </div>
-    </ContentCard>
+    <EmptyState title="Ambiente" description="Aquí vas a mezclar lluvia, viento y olas para estudiar o dormir." color="--app-ambiente">
+      <Ondas style={{ maxInlineSize: 'none', inlineSize: '125%' }} />
+    </EmptyState>
   )
 }
