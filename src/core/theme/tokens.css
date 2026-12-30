@@ -1,90 +1,215 @@
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/600.css';
+@import '@fontsource/bricolage-grotesque/400.css';
+@import '@fontsource/bricolage-grotesque/500.css';
+@import '@fontsource/bricolage-grotesque/600.css';
 @import '@fontsource/fraunces/600.css';
 @import '@fontsource/space-mono/400.css';
 
 :root {
   color-scheme: light dark;
+
+  /* Colores base */
   --bg: #fafaf7;
   --superficie: #ffffff;
   --texto: #1b1b1b;
   --texto-suave: #5d5d5d;
+
+  /* Acción (botón principal) y acento (enlaces/foco) separados */
+  --accion: #1b1b1b;
+  --accion-texto: #fafaf7;
   --acento: #2f5bea;
+  --acento-enlace: #2f5bea;
   --acento-texto: #ffffff;
-  --borde: #c9c9c3;
-  --radio: 16px;
+
+  /* Bordes y radios por tema */
+  --borde-fino: #c9c9c3;
+  --borde-grueso: 1px;
+  --radio-tarjeta: 16px;
+  --radio-boton: 12px;
+  --radio-pill: 9999px;
+
+  /* Sombra */
   --sombra: 0 12px 30px rgb(27 27 27 / 0.1);
-  --fuente-titulo: 'Inter', sans-serif;
-  --fuente-cuerpo: 'Inter', sans-serif;
+
+  /* Tipografías */
+  --fuente-titulo: 'Bricolage Grotesque', sans-serif;
+  --fuente-cuerpo: 'Bricolage Grotesque', sans-serif;
+
+  /* Espaciado */
   --espacio-1: 4px;
   --espacio-2: 8px;
   --espacio-3: 12px;
   --espacio-4: 16px;
   --espacio-5: 24px;
   --espacio-6: 32px;
+
+  /* Duraciones */
   --rapido: 150ms;
   --normal: 300ms;
+
+  /* Colores por app (solo ilustraciones, indicador activo, detalles) */
+  --app-armario: #2f5bea;
+  --app-enfoque: #e67e22;
+  --app-prestamos: #27ae60;
+  --app-radar: #e74c3c;
+  --app-ambiente: #8e44ad;
 }
 
-:root[data-tema='claro'] {
+/* ===== TEMA CLARO ===== */
+[data-tema='claro'] {
   color-scheme: light;
+
+  --bg: #fafaf7;
+  --superficie: #ffffff;
+  --texto: #1b1b1b;
+  --texto-suave: #5d5d5d;
+
+  --accion: #1b1b1b;
+  --accion-texto: #fafaf7;
+  --acento: #2f5bea;
+  --acento-enlace: #2f5bea;
+  --acento-texto: #ffffff;
+
+  --borde-fino: #c9c9c3;
+  --borde-grueso: 1px;
+  --radio-tarjeta: 16px;
+  --radio-boton: 12px;
+  --radio-pill: 9999px;
+
+  --sombra: 0 12px 30px rgb(27 27 27 / 0.1);
+
+  --fuente-titulo: 'Bricolage Grotesque', sans-serif;
+  --fuente-cuerpo: 'Bricolage Grotesque', sans-serif;
+
+  --app-armario: #2f5bea;
+  --app-enfoque: #e67e22;
+  --app-prestamos: #27ae60;
+  --app-radar: #e74c3c;
+  --app-ambiente: #8e44ad;
 }
 
-:root[data-tema='oscuro'] {
+/* ===== TEMA OSCURO ===== */
+[data-tema='oscuro'] {
+  color-scheme: dark;
+
   --bg: #121316;
   --superficie: #1c1e23;
   --texto: #ececec;
   --texto-suave: #b7b7b7;
+
+  --accion: #f2b84b;
+  --accion-texto: #121316;
   --acento: #f2b84b;
+  --acento-enlace: #f2b84b;
   --acento-texto: #1b1b1b;
-  --borde: #555860;
+
+  --borde-fino: #555860;
+  --borde-grueso: 1px;
+  --radio-tarjeta: 16px;
+  --radio-boton: 12px;
+  --radio-pill: 9999px;
+
   --sombra: 0 12px 30px rgb(0 0 0 / 0.35);
-  color-scheme: dark;
+
+  --fuente-titulo: 'Bricolage Grotesque', sans-serif;
+  --fuente-cuerpo: 'Bricolage Grotesque', sans-serif;
+
+  --app-armario: #3b82f6;
+  --app-enfoque: #f97316;
+  --app-prestamos: #22c55e;
+  --app-radar: #ef4444;
+  --app-ambiente: #a855f7;
 }
 
-:root[data-tema='papel'] {
+/* ===== TEMA PAPEL ===== */
+[data-tema='papel'] {
+  color-scheme: light;
+
   --bg: #f3ebdd;
   --superficie: #faf4e9;
   --texto: #2b2118;
   --texto-suave: #665348;
+
+  --accion: #b5472f;
+  --accion-texto: #fafaf7;
   --acento: #b5472f;
+  --acento-enlace: #b5472f;
   --acento-texto: #ffffff;
-  --borde: #bca995;
-  --radio: 4px;
+
+  --borde-fino: #bca995;
+  --borde-grueso: 1px;
+  --radio-tarjeta: 4px;
+  --radio-boton: 4px;
+  --radio-pill: 4px;
+
   --sombra: 3px 4px 0 rgb(43 33 24 / 0.12);
+
   --fuente-titulo: 'Fraunces', serif;
   --fuente-cuerpo: 'Inter', sans-serif;
-  color-scheme: light;
+
+  --app-armario: #b5472f;
+  --app-enfoque: #d97706;
+  --app-prestamos: #16a34a;
+  --app-radar: #dc2626;
+  --app-ambiente: #9333ea;
 }
 
-:root[data-tema='retro'] {
+/* ===== TEMA RETRO ===== */
+[data-tema='retro'] {
+  color-scheme: dark;
+
   --bg: #0e1a12;
   --superficie: #14251a;
   --texto: #cff5d8;
   --texto-suave: #9ac7a7;
+
+  --accion: #5cff8a;
+  --accion-texto: #0e1a12;
   --acento: #5cff8a;
+  --acento-enlace: #5cff8a;
   --acento-texto: #0e1a12;
-  --borde: #5cff8a;
-  --radio: 0px;
+
+  --borde-fino: #5cff8a;
+  --borde-grueso: 2px;
+  --radio-tarjeta: 0px;
+  --radio-boton: 0px;
+  --radio-pill: 0px;
+
   --sombra: 4px 4px 0 rgb(92 255 138 / 0.16);
+
   --fuente-titulo: 'Space Mono', monospace;
   --fuente-cuerpo: 'Space Mono', monospace;
-  color-scheme: dark;
+
+  --app-armario: #5cff8a;
+  --app-enfoque: #fbbf24;
+  --app-prestamos: #4ade80;
+  --app-radar: #f87171;
+  --app-ambiente: #c084fc;
 }
 
+/* ===== SISTEMA (prefers-color-scheme) ===== */
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema]) {
     --bg: #121316;
     --superficie: #1c1e23;
     --texto: #ececec;
     --texto-suave: #b7b7b7;
+    --accion: #f2b84b;
+    --accion-texto: #121316;
     --acento: #f2b84b;
+    --acento-enlace: #f2b84b;
     --acento-texto: #1b1b1b;
-    --borde: #555860;
+    --borde-fino: #555860;
+    --borde-grueso: 1px;
+    --radio-tarjeta: 16px;
+    --radio-boton: 12px;
+    --radio-pill: 9999px;
+    --fuente-titulo: 'Bricolage Grotesque', sans-serif;
+    --fuente-cuerpo: 'Bricolage Grotesque', sans-serif;
     color-scheme: dark;
   }
 }
 
+/* ===== BASE ===== */
 * { box-sizing: border-box; }
 
 html { min-width: 320px; background: var(--bg); }
@@ -95,6 +220,7 @@ body {
   background: var(--bg);
   color: var(--texto);
   font-family: var(--fuente-cuerpo);
+  font-weight: 400;
   line-height: 1.5;
   transition: background-color var(--normal) ease, color var(--normal) ease;
 }
@@ -113,8 +239,16 @@ button, input, select { font: inherit; }
 button, a { min-block-size: 44px; }
 
 :where(a, button, input, select):focus-visible {
-  outline: 3px solid var(--acento);
+  outline: 3px solid var(--acento-enlace);
   outline-offset: 3px;
+}
+
+/* Escalas tipográficas */
+:root {
+  --escala-titulo-1: clamp(2.5rem, 10vw, 4rem);
+  --escala-titulo-2: clamp(1.75rem, 6vw, 2.5rem);
+  --escala-titulo-3: clamp(1.25rem, 4vw, 1.75rem);
+  --escala-titulo-4: clamp(1rem, 3vw, 1.25rem);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -132,9 +266,13 @@ button, a { min-block-size: 44px; }
     --superficie: Canvas;
     --texto: CanvasText;
     --texto-suave: CanvasText;
+    --accion: Highlight;
+    --accion-texto: HighlightText;
     --acento: Highlight;
+    --acento-enlace: Highlight;
     --acento-texto: HighlightText;
-    --borde: CanvasText;
+    --borde-fino: CanvasText;
+    --borde-grueso: 1px;
     --sombra: none;
   }
 }
