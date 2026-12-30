@@ -113,24 +113,27 @@ Todo el aspecto sale de variables CSS, así que cambiar de tema es cambiar el at
 | --bg | Fondo de la pantalla |
 | --superficie | Tarjetas, hojas y diálogos |
 | --texto, --texto-suave | Texto principal y secundario |
-| --acento, --acento-texto | Color de acción y el texto que va encima |
-| --borde | Líneas y divisiones |
-| --radio | Esquinas redondeadas |
-| --sombra | Elevación de tarjetas |
+| --acento, --acento-texto | Color de enlaces, foco y el texto que va encima |
+| --accion, --accion-texto | Color del botón principal y su texto |
+| --borde-fino, --borde-grueso | Líneas y divisiones (1 px y 2 px en Retro) |
+| --radio-tarjeta, --radio-boton, --radio-pill | Radios para tarjetas, botones y píldoras |
+| --sombra | Elevación de tarjetas y diálogos |
 | --fuente-titulo, --fuente-cuerpo | Tipografías |
 | --espacio-1 a --espacio-6 | 4, 8, 12, 16, 24 y 32 px |
 | --rapido, --normal | 150 ms y 300 ms para transiciones |
+| --escala-titulo-1 a --escala-titulo-4 | Escalas tipográficas clamp responsivas |
+| --app-armario a --app-ambiente | Colores por app (solo ilustraciones, indicador activo, detalles) |
 
 ### Temas
 
 Los valores son punto de partida. Se ajustan si algún par no llega a contraste 4.5:1 en texto de cuerpo.
 
-| Tema | Carácter | Fondo | Texto | Acento | Título |
-| --- | --- | --- | --- | --- | --- |
-| Claro | Limpio y neutro | #FAFAF7 | #1B1B1B | #2F5BEA | Inter |
-| Oscuro | Sobrio, para la noche | #121316 | #ECECEC | #F2B84B | Inter |
-| Papel | Cálido, tipo imprenta, bordes finos | #F3EBDD | #2B2118 | #B5472F | Fraunces |
-| Retro | Terminal verde, esquinas rectas, borde de 2 px | #0E1A12 | #CFF5D8 | #5CFF8A | Space Mono |
+| Tema | Carácter | Fondo | Texto | Acción | Acento (enlaces/foco) | Título | --radio-pill | --borde-fino | --borde-grueso |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Claro | Limpio y neutro | #FAFAF7 | #1B1B1B | #1B1B1B | #2F5BEA | Bricolage Grotesque | 9999px | #C9C9C3 | 1px |
+| Oscuro | Sobrio, para la noche | #121316 | #ECECEC | #F2B84B | #F2B84B | Bricolage Grotesque | 9999px | #555860 | 1px |
+| Papel | Cálido, tipo imprenta, bordes finos | #F3EBDD | #2B2118 | #B5472F | #B5472F | Fraunces | 4px | #BCA995 | 1px |
+| Retro | Terminal verde, esquinas rectas, borde de 2 px | #0E1A12 | #CFF5D8 | #5CFF8A | #5CFF8A | Space Mono | 0px | #5CFF8A | 2px |
 
 El tema por defecto sigue `prefers-color-scheme` entre Claro y Oscuro. La elección manual se guarda en `ajustes`.
 
@@ -140,22 +143,32 @@ El tema por defecto sigue `prefers-color-scheme` entre Claro y Oscuro. La elecci
 - Áreas táctiles de 44 px como mínimo.
 - Una acción principal por pantalla, siempre en la misma zona, abajo a la derecha.
 - Las transiciones usan los tokens de duración. Con `prefers-reduced-motion` no hay movimiento, solo cambios de opacidad.
-- Los estados vacíos llevan una ilustración sencilla y una frase que diga qué hacer.
-- La navegación es una barra inferior con las cinco apps y los ajustes.
+- Los estados vacíos llevan una ilustración propia de la app (sin cuadro "+") y una frase que invite a empezar.
+- La navegación es una cápsula flotante en móvil (borde fino, fondo sólido, indicador deslizante) y un riel lateral de 80 px en escritorio (≥900 px), con iconos SVG de trazo consistente y nombre accesible.
+- Encabezado: marca monograma "Suite personal" que lleva a inicio, sin enlace subrayado.
+- Selector de tema: miniaturas con `data-tema` que muestran la paleta real, grupo de radio nativo accesible por teclado.
+- Aviso de respaldo: línea discreta bajo el saludo, solo si hay datos en apps; si nunca hubo respaldo dice "Aún no has guardado un respaldo".
+- Temas con carácter: Papel (bordes finos, aire imprenta), Retro (borde 2px, esquinas rectas, terminal), Oscuro (capas con profundidad), Claro (casi blanco, negro, mucho aire).
+- Movimiento: entrada escalonada < 500 ms, no se repite al volver; `prefers-reduced-motion` solo opacidad.
 
 ### Pantalla de inicio
 
-Muestra una tarjeta por app con un dato vivo y un toque para entrar:
+Saludo dinámico según hora (Buenos días / Buenas tardes / Buenas noches) + fecha de hoy + marca monograma.
 
-| App | Dato que muestra |
-| --- | --- |
-| Armario | El outfit sugerido de hoy |
-| Enfoque | Las horas enfocadas hoy y un botón para empezar |
-| Préstamos | Cuánto te deben y cuánto debes |
-| Radar | A quién toca escribirle primero |
-| Ambiente | La última mezcla con un botón de reproducir |
+Composición asimétrica de tarjetas (360×740 mínimo 3 apps visibles sin scroll):
 
-Si pasaron más de 14 días desde el último respaldo, arriba aparece un aviso para exportar.
+- **Tarjeta principal (Armario)**: ancho completo, ilustración grande recortada en el borde + 2 círculos pequeños con ilustraciones secundarias (pantalón, zapato). Color `--app-armario`.
+- **4 tarjetas secundarias**: grid 2 columnas, ilustración propia + frase invitación si sin datos.
+
+| App | Ilustración | Frase invitación |
+| --- | --- | --- |
+| Armario | Chaqueta en gancho + pantalón/zapato en círculos | Tu outfit de hoy espera aquí. |
+| Enfoque | Anillo de tiempo | Inicia tu primera sesión. |
+| Préstamos | Dos pesos en equilibrio | Registra tu primer préstamo. |
+| Radar | Órbitas con puntos | Añade a tu primer amigo. |
+| Ambiente | Ondas superpuestas + botón play | Crea tu primera mezcla. |
+
+Aviso de respaldo: línea discreta bajo el saludo, solo si hay datos en apps. Texto: "Aún no has guardado un respaldo" (si nunca) o "Hace más de 14 días que no guardas un respaldo."
 
 ## Armario digital
 
