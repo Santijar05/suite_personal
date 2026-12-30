@@ -53,15 +53,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     applyTheme: setThemeState,
     setTheme: (nextTheme) => {
       setThemeState(nextTheme)
-      void db.ajustes.get('ajustes').then((settings) => {
+      db.transaction('rw', db.ajustes, async () => {
+        const settings = await db.ajustes.get('ajustes')
         const now = Date.now()
-        void db.ajustes.put({
+        await db.ajustes.put({
           ...settings,
           id: 'ajustes',
           tema: nextTheme,
           actualizadoEn: now,
           creadoEn: settings?.creadoEn ?? now,
         })
+      }).catch((err) => {
+        console.error('Error guardando tema:', err)
       })
     },
   }), [theme])

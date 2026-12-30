@@ -1,5 +1,14 @@
-import { EmptyState } from '../../core/ui/EmptyState'
+import { ContentCard } from '../../core/ui/ContentCard'
+import { ArmarioIllustration } from '../../core/ui/Illustrations'
 
 export function ArmarioEmpty() {
-  return <EmptyState title="Armario" description="Aquí aparecerán tus prendas y outfits cuando construyamos esta app." />
+  return (
+    <ContentCard className="empty-card">
+      <div className="empty-content">
+        <ArmarioIllustration size={200} />
+        <h2>Armario</h2>
+        <p>Añade tu primera prenda</p>
+      </div>
+    </ContentCard>
+  )
 }
