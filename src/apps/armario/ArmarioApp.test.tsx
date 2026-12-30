@@ -163,4 +163,37 @@ describe('pantallas iniciales del armario', () => {
     expect(await db.prendas.get('camiseta')).toMatchObject({ foto: photo, ocasiones: ['casual', 'universidad', 'trabajo'], vecesUsada: 7 })
     expect(container.querySelector('h1')?.textContent).toBe('Camiseta azul')
   })
+
+  it('desde inicio se llega al outfit sugerido, y "Me lo puse" lo deja en Guardados', async () => {
+    const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 60)) })
+    await db.prendas.bulkAdd([
+      prenda('camiseta', 'Camiseta azul'),
+      prenda('jean', 'Jean negro', { tipo: 'inferior', color: 'negro' }),
+      prenda('tenis', 'Tenis blancos', { tipo: 'calzado', color: 'blanco' }),
+    ])
+    await open('/')
+    await settle()
+    const tile = container.querySelector<HTMLAnchorElement>('main a[href="/armario/hoy"]')
+    expect(tile?.textContent).toContain('Tu outfit de hoy: casual, clima templado')
+
+    await act(async () => { tile?.click() })
+    await settle()
+    expect(container.querySelector('h1')?.textContent).toBe('Outfit de hoy')
+    expect(container.querySelector('figcaption')?.textContent).toBe('Camiseta azul, Jean negro, Tenis blancos')
+
+    await click(buttonNamed('Me lo puse'))
+    await settle()
+    expect(container.textContent).toContain('Te lo pusiste hoy')
+    await act(async () => { [...container.querySelectorAll('a')].find((link) => link.textContent === 'Guardados')?.click() })
+    await settle()
+    expect(container.querySelectorAll('li img')).toHaveLength(3)
+  })
+
+  it('si falta calzado lo dice y ofrece agregarlo con los datos puestos', async () => {
+    await db.prendas.bulkAdd([prenda('camiseta', 'Camiseta azul'), prenda('jean', 'Jean', { tipo: 'inferior' })])
+    await open('/armario/hoy')
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 60)) })
+    expect(container.textContent).toContain('No hay calzado en tu armario.')
+    expect(container.querySelector('a[href="/armario/nueva?tipo=calzado&ocasion=casual&clima=templado"]')).not.toBeNull()
+  })
 })

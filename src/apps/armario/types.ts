@@ -44,6 +44,7 @@ export type Outfit = {
   prendaIds: string[]
   fecha: string
   ocasion: Ocasion
+  clima?: Clima
   nota: string
   creadoEn: number
   actualizadoEn: number

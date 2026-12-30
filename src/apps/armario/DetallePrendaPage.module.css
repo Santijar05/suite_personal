@@ -14,7 +14,7 @@
   object-fit: contain;
   border: var(--grosor) solid var(--borde);
   border-radius: var(--radio-tarjeta);
-  background: var(--superficie);
+  background: var(--lienzo);
 }
 .metadata { display: grid; align-content: start; gap: var(--espacio-5); }
 .titleBlock { display: grid; gap: var(--espacio-1); }
@@ -45,7 +45,7 @@
   place-items: center;
   border: var(--grosor) solid var(--borde);
   border-radius: var(--radio-boton);
-  background: var(--superficie);
+  background: var(--lienzo);
 }
 .outfitPiece img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
 .missing { padding: var(--espacio-1); color: var(--texto-suave); font-size: var(--texto-xs); text-align: center; }

@@ -118,6 +118,7 @@ Todo el aspecto sale de variables CSS, así que cambiar de tema es cambiar el at
 | --acento | Enlaces y foco |
 | --borde, --grosor | Color y ancho de las líneas (2 px en Retro) |
 | --bloque, --bloque-texto, --bloque-suave | Bloque de contraste, como la tarjeta de Ambiente |
+| --lienzo, --lienzo-texto | Superficie clara detrás de la ropa, para que una prenda negra se vea en los temas oscuros |
 | --radio-tarjeta, --radio-boton, --radio-pill | Esquinas de tarjetas, botones y píldoras |
 | --sombra | Elevación de menú, hojas y diálogos |
 | --fuente-titulo, --fuente-cuerpo | Tipografías |
@@ -168,7 +169,7 @@ Composición asimétrica de tarjetas. A 360×740 se ven las cinco apps sin despl
 
 | App | Ilustración | Frase sin datos |
 | --- | --- | --- |
-| Armario | Chaqueta en gancho, pantalón y zapato | Añade tu primera prenda |
+| Armario | Chaqueta en gancho, pantalón y zapato; con prendas, el outfit de hoy | Añade tu primera prenda |
 | Enfoque | Anillo de tiempo | Empieza una sesión |
 | Préstamos | Dos pesos en una balanza | Anota el primero |
 | Radar | Órbitas con puntos | Suma a alguien |
@@ -193,16 +194,19 @@ Sirve para decidir qué ponerse en menos de un minuto y para ver qué ropa no se
 | Registro | Campos |
 | --- | --- |
 | prenda | foto, nombre, tipo (superior, inferior, calzado, capa, accesorio), color principal, ocasiones, clima (cálido, templado, frío), formalidad de 1 a 5, veces usada, último uso, nota |
-| outfit | ids de prendas, fecha, ocasión, nota |
+| outfit | ids de prendas, fecha, ocasión, clima, nota |
+
+El outfit de hoy (fecha, filtros, prendas, candados y uso) se guarda en `armarioHoy`, un campo del registro único de `ajustes`. No se crea otro registro en esa tabla.
 
 ### Reglas
 
 - La sugerencia filtra por la ocasión y el clima que se elijan en pantalla. El clima se elige a mano, sin consultar ninguna API.
 - Un outfit lleva una prenda superior, una inferior y calzado. La capa y el accesorio son opcionales.
-- No repite prendas usadas en los últimos 3 días.
+- No repite prendas usadas hoy ni en los 3 días anteriores, contados con la fecha local. Una prenda con candado sí puede repetirse.
+- La sugerencia se mantiene todo el día, hasta pedir otra o cambiar los filtros. Con clima frío prefiere incluir capa.
 - Los colores neutros (negro, blanco, gris, beige, azul marino) combinan con todo. No más de dos colores no neutros por outfit.
 - Las formalidades de las piezas de un mismo outfit no se separan más de un punto.
-- El botón Me lo puse suma una vez de uso a cada prenda y guarda el outfit con la fecha.
+- El botón Me lo puse suma una vez de uso a cada prenda y guarda el outfit con la fecha. El outfit sigue en pantalla ese día y se puede deshacer.
 
 ### Para jugar con el diseño
 

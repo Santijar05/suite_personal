@@ -13,3 +13,28 @@ export function formatLocalDay(dayKey: string, locale = 'es-CO'): string {
     year: 'numeric',
   })
 }
+
+/** Como formatLocalDay, pero sin el año cuando es el actual. */
+export function formatShortDay(dayKey: string, now = new Date()): string {
+  const long = formatLocalDay(dayKey)
+  return long.replace(` de ${now.getFullYear()}`, '')
+}
+
+/** Días de calendario entre dos momentos, en hora local. */
+export function daysBetween(from: number, to: number): number {
+  const dayNumber = (time: number) => {
+    const date = new Date(time)
+    return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000
+  }
+  return dayNumber(to) - dayNumber(from)
+}
+
+/** Semanas de lunes a domingo; null son los huecos antes y después del mes. */
+export function monthWeeks(year: number, month: number): (string | null)[][] {
+  const lead = (new Date(year, month, 1).getDay() + 6) % 7
+  const total = new Date(year, month + 1, 0).getDate()
+  const cells: (string | null)[] = Array.from({ length: lead }, () => null)
+  for (let day = 1; day <= total; day += 1) cells.push(localDayKey(new Date(year, month, day)))
+  while (cells.length % 7) cells.push(null)
+  return Array.from({ length: cells.length / 7 }, (_, week) => cells.slice(week * 7, week * 7 + 7))
+}

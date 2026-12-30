@@ -28,6 +28,7 @@
 .armario .name { font-size: var(--titulo-l); }
 .armario .invitation { max-inline-size: 8rem; font-size: var(--texto-s); }
 .jacket { inset-block-start: 10px; inset-inline-end: -22px; inline-size: 232px; }
+.outfit { position: absolute; inset-block: var(--espacio-2); inset-inline-end: var(--espacio-2); inline-size: 44%; border-radius: calc(var(--radio-tarjeta) - var(--espacio-2)); padding: var(--espacio-2); background: var(--lienzo); }
 .pieces { position: absolute; inset-block-end: var(--espacio-4); inset-inline-start: var(--espacio-5); display: flex; gap: var(--espacio-2); }
 .pieces span { display: grid; inline-size: 60px; aspect-ratio: 1; place-items: center; border-radius: 50%; background: var(--hundido); }
 .pieces svg { inline-size: 40px; }

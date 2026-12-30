@@ -1,0 +1,12 @@
+.sections { display: flex; gap: var(--espacio-5); margin-block-end: var(--espacio-4); border-block-end: var(--grosor) solid var(--borde); }
+.sections a {
+  display: grid;
+  min-block-size: var(--toque);
+  align-items: center;
+  border-block-end: 2px solid transparent;
+  margin-block-end: calc(var(--grosor) * -1);
+  color: var(--texto-suave);
+  font-size: var(--texto-s);
+  text-decoration: none;
+}
+.sections a[aria-current='page'] { border-color: var(--color-app); color: var(--texto); font-weight: 600; }

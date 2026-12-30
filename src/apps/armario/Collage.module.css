@@ -1,0 +1,47 @@
+.collage {
+  display: grid;
+  block-size: 100%;
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.15fr) minmax(0, 1.25fr) minmax(0, 0.8fr);
+  gap: 2%;
+  justify-items: center;
+  perspective: 900px;
+}
+.collage[data-lateral='true'] { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.piece {
+  position: relative;
+  display: grid;
+  max-inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  aspect-ratio: 4 / 5;
+  place-items: center;
+  animation: girar var(--normal) var(--curva) backwards;
+}
+.piece[data-tipo='superior'] { grid-area: 1 / 1; }
+.piece[data-tipo='inferior'] { grid-area: 2 / 1; animation-delay: 50ms; }
+.piece[data-tipo='calzado'] { grid-area: 3 / 1; animation-delay: 100ms; }
+.piece[data-tipo='capa'] { grid-area: 1 / 2; animation-delay: 60ms; }
+.piece[data-tipo='accesorio'] { grid-area: 2 / 2; block-size: 78%; align-self: center; animation-delay: 110ms; }
+.piece img { display: block; inline-size: 100%; block-size: 100%; min-block-size: 0; object-fit: contain; }
+/* Sin fondo, las prendas crecen y se superponen un poco; con fondo, van en su marco. */
+.piece[data-recortada='true'] img { transform: scale(1.18); pointer-events: none; }
+.piece[data-recortada='true'][data-tipo='calzado'] img { transform: scale(1.6); }
+.piece[data-recortada='false'] img { border: var(--grosor) solid var(--borde); border-radius: min(var(--radio-boton), 10%); object-fit: cover; }
+.missing {
+  display: grid;
+  inline-size: 100%;
+  block-size: 100%;
+  place-items: center;
+  border: var(--grosor) dashed var(--borde);
+  color: var(--lienzo-texto);
+  font-size: var(--texto-xs);
+  line-height: 1.2;
+  text-align: center;
+}
+@keyframes girar { from { opacity: 0; transform: rotateY(90deg); } }
+@keyframes aparecer { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .piece { animation-name: aparecer; } }

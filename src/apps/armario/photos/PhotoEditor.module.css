@@ -4,7 +4,7 @@
   overflow: hidden;
   border: var(--grosor) solid var(--borde);
   border-radius: var(--radio-tarjeta);
-  background: var(--superficie);
+  background: var(--lienzo);
 }
 .frame canvas, .frame img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 5; }
 /* A 1× el dedo desplaza la página; con acercamiento, mueve la foto. */

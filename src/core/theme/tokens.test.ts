@@ -33,7 +33,7 @@ describe('tokens de los temas', () => {
       ['--texto-suave', '--bg'], ['--texto-suave', '--superficie'],
       ['--acento', '--bg'], ['--acento', '--superficie'],
       ['--accion-texto', '--accion'],
-      ['--bloque-texto', '--bloque'], ['--bloque-suave', '--bloque'],
+      ['--lienzo-texto', '--lienzo'], ['--bloque-texto', '--bloque'], ['--bloque-suave', '--bloque'],
     ]
     for (const [front, back] of pairs) expect(contrast(t[front], t[back]), `${front} sobre ${back}`).toBeGreaterThanOrEqual(4.5)
   })

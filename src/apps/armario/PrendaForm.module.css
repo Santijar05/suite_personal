@@ -10,7 +10,7 @@
   object-fit: contain;
   border: var(--grosor) solid var(--borde);
   border-radius: var(--radio-tarjeta);
-  background: var(--superficie);
+  background: var(--lienzo);
 }
 .adjust { grid-column: 1 / -1; }
 .fileChoices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espacio-2); }

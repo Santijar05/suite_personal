@@ -1,5 +1,8 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { CLIMA_LABELS, OCASION_LABELS } from '../apps/armario/catalog'
+import { Collage } from '../apps/armario/Collage'
+import { loadHoy, type HoyVista } from '../apps/armario/today'
 import { getBackupReminder, type BackupReminder } from '../core/backup'
 import { Anillo, Balanza, Chaqueta, Ondas, Orbitas, Pantalon, Zapato } from '../core/ui/illustrations'
 import styles from './Home.module.css'
@@ -10,11 +13,11 @@ function greeting(hour: number) {
   return 'Buenas noches'
 }
 
-type TileProps = { app: string; name: string; invitation: string; children: ReactNode }
+type TileProps = { app: string; to?: string; name: string; invitation: string; children: ReactNode }
 
-function Tile({ app, name, invitation, children }: TileProps) {
+function Tile({ app, to = `/${app}`, name, invitation, children }: TileProps) {
   return (
-    <Link to={`/${app}`} className={`${styles.tile} ${styles[app]}`} style={{ '--color-app': `var(--app-${app})` } as CSSProperties}>
+    <Link to={to} className={`${styles.tile} ${styles[app]}`} style={{ '--color-app': `var(--app-${app})` } as CSSProperties}>
       {children}
       <span className={styles.text}>
         <h2 className={styles.name}>{name}</h2>
@@ -24,17 +27,40 @@ function Tile({ app, name, invitation, children }: TileProps) {
   )
 }
 
+function ArmarioTile({ view }: { view: HoyVista | null | undefined }) {
+  if (view === undefined) return <Tile app="armario" name="Armario" invitation="">{null}</Tile>
+  if (!view || view.hoy.prendaIds.length === 0) {
+    return (
+      <Tile app="armario" to={view ? '/armario/hoy' : undefined} name="Armario" invitation={view ? 'Mira qué falta para tu outfit' : 'Añade tu primera prenda'}>
+        <Chaqueta className={styles.jacket} />
+        <span className={styles.pieces}>
+          <span><Pantalon /></span>
+          <span><Zapato /></span>
+        </span>
+      </Tile>
+    )
+  }
+  const { hoy, prendas } = view
+  return (
+    <Tile app="armario" to="/armario/hoy" name="Armario" invitation={hoy.usado ? 'Esto te pusiste hoy' : `Tu outfit de hoy: ${OCASION_LABELS[hoy.ocasion].toLowerCase()}, clima ${CLIMA_LABELS[hoy.clima].toLowerCase()}`}>
+      <span className={styles.outfit}><Collage prendaIds={hoy.prendaIds} prendas={new Map(prendas.map((prenda) => [prenda.id, prenda]))} decorativo /></span>
+    </Tile>
+  )
+}
+
 // La entrada escalonada se ve una vez por carga, no cada vez que se vuelve a inicio.
 let entrancePlayed = false
 
 export function Home() {
   const [entrance] = useState(!entrancePlayed)
+  const [outfit, setOutfit] = useState<HoyVista | null | undefined>(undefined)
   const [reminder, setReminder] = useState<BackupReminder>(null)
 
   useEffect(() => {
     entrancePlayed = true
     let active = true
     void getBackupReminder().then((value) => { if (active) setReminder(value) })
+    void loadHoy().then((view) => { if (active) setOutfit(view) })
     return () => { active = false }
   }, [])
 
@@ -48,13 +74,7 @@ export function Home() {
         </p>
       )}
       <div className={styles.grid}>
-        <Tile app="armario" name="Armario" invitation="Añade tu primera prenda">
-          <Chaqueta className={styles.jacket} />
-          <span className={styles.pieces}>
-            <span><Pantalon /></span>
-            <span><Zapato /></span>
-          </span>
-        </Tile>
+        <ArmarioTile view={outfit} />
         <Tile app="enfoque" name="Enfoque" invitation="Empieza una sesión"><Anillo className={styles.ring} /></Tile>
         <Tile app="prestamos" name="Préstamos" invitation="Anota el primero"><Balanza className={styles.scale} /></Tile>
         <Tile app="radar" name="Radar" invitation="Suma a alguien"><Orbitas className={styles.orbits} /></Tile>

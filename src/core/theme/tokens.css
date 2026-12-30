@@ -23,6 +23,8 @@
   --bloque: #1b1b1b;
   --bloque-texto: #f6f5f1;
   --bloque-suave: #b9b7b0;
+  --lienzo: #ffffff;
+  --lienzo-texto: #1b1b1b;
   --radio-tarjeta: 24px;
   --radio-boton: 14px;
   --radio-pill: 999px;
@@ -51,6 +53,8 @@
   --bloque: #2a2e37;
   --bloque-texto: #f4f4f4;
   --bloque-suave: #b9bcc4;
+  --lienzo: #dcdad4;
+  --lienzo-texto: #1b1b1b;
   --radio-tarjeta: 24px;
   --radio-boton: 14px;
   --radio-pill: 999px;
@@ -79,6 +83,8 @@
   --bloque: #2b2118;
   --bloque-texto: #f3ebdd;
   --bloque-suave: #cbb9a4;
+  --lienzo: #faf4e9;
+  --lienzo-texto: #2b2118;
   --radio-tarjeta: 3px;
   --radio-boton: 3px;
   --radio-pill: 3px;
@@ -107,6 +113,8 @@
   --bloque: #5cff8a;
   --bloque-texto: #0e1a12;
   --bloque-suave: #1d4a2c;
+  --lienzo: #cfe6d3;
+  --lienzo-texto: #0e1a12;
   --radio-tarjeta: 0px;
   --radio-boton: 0px;
   --radio-pill: 0px;

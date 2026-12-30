@@ -68,3 +68,12 @@ export async function listOutfitsForPrenda(prendaId: string): Promise<Outfit[]> 
     .filter((outfit) => outfit.prendaIds.includes(prendaId))
     .sort((a, b) => b.fecha.localeCompare(a.fecha))
 }
+
+export async function listOutfits(): Promise<Outfit[]> {
+  const records = await db.outfits.toArray() as unknown as Outfit[]
+  return records.sort((a, b) => b.fecha.localeCompare(a.fecha) || b.creadoEn - a.creadoEn)
+}
+
+export async function updateOutfitNota(id: string, nota: string, now = Date.now()): Promise<void> {
+  await db.outfits.update(id, { nota: nota.trim(), actualizadoEn: now })
+}
