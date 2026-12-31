@@ -2,7 +2,8 @@ import { useEffect, type MouseEvent } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AmbienteEmpty } from '../apps/ambiente/Empty'
 import { ArmarioApp } from '../apps/armario/ArmarioApp'
-import { EnfoqueEmpty } from '../apps/enfoque/Empty'
+import { EnfoqueApp } from '../apps/enfoque/EnfoqueApp'
+import { useVigilarBloque } from '../apps/enfoque/hooks'
 import { PrestamosEmpty } from '../apps/prestamos/Empty'
 import { RadarEmpty } from '../apps/radar/Empty'
 import { DESTINATIONS } from './apps'
@@ -19,6 +20,7 @@ function focusMain(event: MouseEvent<HTMLAnchorElement>) {
 
 export function AppShell() {
   const { pathname } = useLocation()
+  useVigilarBloque()
 
   useEffect(() => {
     const current = DESTINATIONS.find((item) => pathname === item.path || pathname.startsWith(`${item.path}/`))
@@ -42,7 +44,7 @@ export function AppShell() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/armario/*" element={<ArmarioApp />} />
-          <Route path="/enfoque" element={<EnfoqueEmpty />} />
+          <Route path="/enfoque/*" element={<EnfoqueApp />} />
           <Route path="/prestamos" element={<PrestamosEmpty />} />
           <Route path="/radar" element={<RadarEmpty />} />
           <Route path="/ambiente" element={<AmbienteEmpty />} />

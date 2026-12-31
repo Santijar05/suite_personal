@@ -1,5 +1,5 @@
 import { colorPrenda, OCASION_LABELS } from './catalog'
-import { daysBetween } from './dates'
+import { daysBetween } from '../../core/dates'
 import type { Clima, Ocasion, Prenda, TipoPrenda } from './types'
 
 export const DIAS_DE_DESCANSO = 3

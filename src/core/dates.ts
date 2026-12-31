@@ -38,3 +38,22 @@ export function monthWeeks(year: number, month: number): (string | null)[][] {
   while (cells.length % 7) cells.push(null)
   return Array.from({ length: cells.length / 7 }, (_, week) => cells.slice(week * 7, week * 7 + 7))
 }
+
+/** Los siete días, de lunes a domingo, de la semana que contiene ese momento. */
+export function weekDays(time: number): string[] {
+  const date = new Date(time)
+  const monday = date.getDate() - ((date.getDay() + 6) % 7)
+  return Array.from({ length: 7 }, (_, index) => localDayKey(new Date(date.getFullYear(), date.getMonth(), monday + index)))
+}
+
+/** Junta un día (AAAA-MM-DD) y una hora (HH:MM) en hora local. */
+export function localTime(dayKey: string, hour: string, addDays = 0): number {
+  const [year, month, day] = dayKey.split('-').map(Number)
+  const [hours, minutes] = hour.split(':').map(Number)
+  return new Date(year, month - 1, day + addDays, hours, minutes).getTime()
+}
+
+export function hourKey(time: number): string {
+  const date = new Date(time)
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+}

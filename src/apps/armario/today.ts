@@ -1,6 +1,6 @@
 import { db } from '../../core/db'
 import { createId } from '../../core/id'
-import { localDayKey } from './dates'
+import { localDayKey } from '../../core/dates'
 import { sirvePara, suggestOutfit, type Falta, type Filtros } from './suggest'
 import type { Outfit, Prenda } from './types'
 

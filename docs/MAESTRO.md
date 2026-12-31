@@ -119,6 +119,7 @@ Todo el aspecto sale de variables CSS, así que cambiar de tema es cambiar el at
 | --borde, --grosor | Color y ancho de las líneas (2 px en Retro) |
 | --bloque, --bloque-texto, --bloque-suave | Bloque de contraste, como la tarjeta de Ambiente |
 | --lienzo, --lienzo-texto | Superficie clara detrás de la ropa, para que una prenda negra se vea en los temas oscuros |
+| --proyecto-coral, -ambar, -verde, -turquesa, -azul, -violeta, -rosa, -grafito | Colores de proyecto en Enfoque; se aclaran en oscuro y retro |
 | --radio-tarjeta, --radio-boton, --radio-pill | Esquinas de tarjetas, botones y píldoras |
 | --sombra | Elevación de menú, hojas y diálogos |
 | --fuente-titulo, --fuente-cuerpo | Tipografías |
@@ -223,6 +224,14 @@ El outfit de hoy (fecha, filtros, prendas, candados y uso) se guarda en `armario
 - Marcar Me lo puse actualiza el uso y el outfit aparece en Guardados.
 - Todo funciona sin internet y entra en el respaldo.
 
+### Ideas aprobadas para después de Enfoque
+
+- Armar outfits a mano.
+- Maleta de viaje: qué llevar según los días y el clima.
+- Ropa en lavado, que no sale en las sugerencias.
+- Costo por uso de cada prenda.
+- Chat con IA y maniquí. Falta decidir cómo hacerlos, porque hoy la suite no usa red ni servicios externos.
+
 ## Temporizador de enfoque
 
 Sirve para ver a dónde se va realmente el tiempo de estudio y trabajo, repartido por proyecto. Se construye después del armario.
@@ -239,15 +248,18 @@ Sirve para ver a dónde se va realmente el tiempo de estudio y trabajo, repartid
 | Registro | Campos |
 | --- | --- |
 | proyecto | nombre, color, meta semanal en horas (opcional), archivado |
-| sesión | proyecto, inicio, fin, tipo (enfoque o descanso), nota |
+| sesión | proyecto (o ninguno), inicio, fin, milisegundos en pausa, tipo (enfoque o descanso), nota |
 | sesionActiva | proyecto, hora de inicio, modo, lista de pausas (hora de pausa y de reanudación) |
 
 ### Reglas
 
 - El tiempo transcurrido se calcula como la hora actual menos la hora de inicio y las pausas. Nunca con un contador que sume segundos, porque se atrasa cuando la pestaña queda en segundo plano.
 - La sesión activa se guarda al iniciar. Si se cierra la app y se vuelve a abrir, sigue contando bien.
+- Un bloque de pomodoro se cierra en el minuto exacto en que se cumple, aunque la app estuviera cerrada.
+- Una sesión cuenta completa en el día en que empezó. Los descansos se guardan, pero no suman en los totales.
+- El último proyecto, el modo y el último bloque terminado van en `enfoque`, un campo del registro único de `ajustes`.
 - Las sesiones de menos de 1 minuto se descartan al terminar.
-- Al acabar un bloque suena un tono generado con Web Audio y vibra el celular si el navegador lo permite.
+- Al acabar un bloque suena un tono generado con Web Audio y vibra el celular si el navegador lo permite. Con la pantalla bloqueada el navegador puede no sonar; el modo pantalla completa la mantiene encendida.
 - La semana empieza el lunes. Las horas se muestran en la zona horaria del dispositivo.
 - Editar una sesión recalcula los totales del día y de la semana.
 

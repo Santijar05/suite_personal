@@ -1,19 +1,26 @@
 import type { CSSProperties } from 'react'
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { Secciones } from '../../core/ui/Secciones'
 import { ArmarioPage } from './ArmarioPage'
 import { DetallePrendaPage } from './DetallePrendaPage'
 import { EditarPrendaPage } from './EditarPrendaPage'
 import { GuardadosPage } from './GuardadosPage'
 import { HoyPage } from './HoyPage'
 import { PrendaForm } from './PrendaForm'
-import { Secciones } from './Secciones'
 import { UsoPage } from './UsoPage'
+
+const SECCIONES = [
+  { to: '/armario/hoy', label: 'Hoy' },
+  { to: '/armario', label: 'Prendas' },
+  { to: '/armario/guardados', label: 'Guardados' },
+  { to: '/armario/uso', label: 'Uso' },
+]
 
 export function ArmarioApp() {
   return (
     <div style={{ '--color-app': 'var(--app-armario)' } as CSSProperties}>
       <Routes>
-        <Route element={<><Secciones /><Outlet /></>}>
+        <Route element={<><Secciones label="Secciones del armario" items={SECCIONES} /><Outlet /></>}>
           <Route index element={<ArmarioPage />} />
           <Route path="hoy" element={<HoyPage />} />
           <Route path="guardados" element={<GuardadosPage />} />

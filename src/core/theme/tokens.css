@@ -144,6 +144,29 @@
   --color-prenda-cafe: #77543e;
 }
 
+/* Colores de proyecto en Enfoque; se aclaran en los temas oscuros. */
+:root {
+  --proyecto-coral: #d9482b;
+  --proyecto-ambar: #a86a00;
+  --proyecto-verde: #2f7d5b;
+  --proyecto-turquesa: #1a7f8e;
+  --proyecto-azul: #2f5bea;
+  --proyecto-violeta: #7b4bc4;
+  --proyecto-rosa: #c23a78;
+  --proyecto-grafito: #66645f;
+}
+[data-tema='oscuro'],
+[data-tema='retro'] {
+  --proyecto-coral: #ff7a59;
+  --proyecto-ambar: #f2b84b;
+  --proyecto-verde: #5cc496;
+  --proyecto-turquesa: #58c2d1;
+  --proyecto-azul: #7d9bff;
+  --proyecto-violeta: #b794f6;
+  --proyecto-rosa: #f283b1;
+  --proyecto-grafito: #a9abb2;
+}
+
 /* Tokens que no cambian con el tema */
 :root {
   --espacio-1: 4px;
@@ -178,7 +201,6 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
   color: var(--texto);
   font-family: var(--fuente-cuerpo);
   font-size: var(--texto-m);

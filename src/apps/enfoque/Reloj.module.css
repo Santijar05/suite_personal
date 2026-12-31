@@ -1,0 +1,14 @@
+.clock { position: relative; inline-size: min(100%, var(--reloj, 44dvh), 420px); aspect-ratio: 1; margin-inline: auto; container-type: inline-size; }
+.clock svg { display: block; inline-size: 100%; }
+.mark, .strong { fill: none; stroke: var(--texto-suave); stroke-width: 1; opacity: 0.4; }
+.strong { stroke-width: 1.5; opacity: 0.8; }
+.track { fill: none; stroke: color-mix(in srgb, var(--color-app) 18%, transparent); stroke-width: 12; }
+.arc { fill: none; stroke: var(--color-app); stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 250ms linear, opacity var(--normal) ease; }
+.clock[data-quieto='true'] .arc { opacity: 0.5; }
+.reading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--espacio-1); }
+.time { font-family: var(--fuente-titulo); font-size: 25cqi; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; line-height: 1; }
+.time[data-largo='true'] { font-size: 18cqi; }
+.detail { max-inline-size: 60cqi; overflow: hidden; color: var(--texto-suave); font-size: var(--texto-s); text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+:global([data-tema='retro']) .arc { stroke-linecap: butt; }
+:global([data-tema='retro']) .time { font-size: 21cqi; }
+:global([data-tema='retro']) .time[data-largo='true'] { font-size: 15cqi; }

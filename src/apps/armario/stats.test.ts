@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { monthWeeks } from './dates'
+import { monthWeeks } from '../../core/dates'
 import { masUsadas, prendasOlvidadas, resumenUso } from './stats'
 import { makePrenda } from './testPrenda'
 

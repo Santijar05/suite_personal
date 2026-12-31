@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CLIMA_LABELS, OCASION_LABELS } from '../apps/armario/catalog'
 import { Collage } from '../apps/armario/Collage'
 import { loadHoy, type HoyVista } from '../apps/armario/today'
+import { useFraseEnfoque } from '../apps/enfoque/frase'
 import { getBackupReminder, type BackupReminder } from '../core/backup'
 import { Anillo, Balanza, Chaqueta, Ondas, Orbitas, Pantalon, Zapato } from '../core/ui/illustrations'
 import styles from './Home.module.css'
@@ -52,6 +53,7 @@ function ArmarioTile({ view }: { view: HoyVista | null | undefined }) {
 let entrancePlayed = false
 
 export function Home() {
+  const fraseEnfoque = useFraseEnfoque()
   const [entrance] = useState(!entrancePlayed)
   const [outfit, setOutfit] = useState<HoyVista | null | undefined>(undefined)
   const [reminder, setReminder] = useState<BackupReminder>(null)
@@ -75,7 +77,7 @@ export function Home() {
       )}
       <div className={styles.grid}>
         <ArmarioTile view={outfit} />
-        <Tile app="enfoque" name="Enfoque" invitation="Empieza una sesión"><Anillo className={styles.ring} /></Tile>
+        <Tile app="enfoque" name="Enfoque" invitation={fraseEnfoque}><Anillo className={styles.ring} /></Tile>
         <Tile app="prestamos" name="Préstamos" invitation="Anota el primero"><Balanza className={styles.scale} /></Tile>
         <Tile app="radar" name="Radar" invitation="Suma a alguien"><Orbitas className={styles.orbits} /></Tile>
         <Tile app="ambiente" name="Ambiente" invitation="Crea tu primera mezcla"><Ondas className={styles.waves} /></Tile>

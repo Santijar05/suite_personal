@@ -42,6 +42,9 @@
 .label { font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
 .link:not([aria-current='page']) .label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* En pantallas muy angostas el nombre no cabe junto a los seis iconos. */
+@media (max-width: 349px) { .link .label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); } }
+
 .indicator {
   position: absolute;
   inset-block-start: 0;
