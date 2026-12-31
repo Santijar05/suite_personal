@@ -7,10 +7,10 @@ import { LinkButton } from '../../core/ui/LinkButton'
 import { Pill } from '../../core/ui/Pill'
 import { Chaqueta, Zapato } from '../../core/ui/illustrations'
 import { CLIMA_LABELS, OCASION_LABELS } from './catalog'
-import { Collage } from './Collage'
 import { alternarCandado, cambiarFiltros, deshacerPuesto, loadHoy, marcarPuesto, otraSugerencia, type HoyVista } from './today'
 import { setEnLavado } from './store'
 import { CLIMAS, OCASIONES } from './types'
+import { VistaOutfit } from './VistaOutfit'
 import styles from './HoyPage.module.css'
 
 export function HoyPage() {
@@ -71,7 +71,7 @@ export function HoyPage() {
       {hoy.prendaIds.length > 0 ? (
         <figure className={styles.look}>
           <div className={styles.stage}>
-            <Collage
+            <VistaOutfit
               prendaIds={hoy.prendaIds}
               prendas={prendas}
               accion={hoy.usado ? undefined : (prenda) => {

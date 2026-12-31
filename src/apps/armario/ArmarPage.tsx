@@ -6,11 +6,11 @@ import { Chaqueta } from '../../core/ui/illustrations'
 import { LinkButton } from '../../core/ui/LinkButton'
 import { useLive } from '../../core/useLive'
 import { alternarPrenda, consejo, ocasionComun } from './armar'
-import { Collage } from './Collage'
 import { SelectorPrendas } from './SelectorPrendas'
 import { guardarArmado, listPrendas } from './store'
 import { ponerHoy } from './today'
 import type { Prenda } from './types'
+import { VistaOutfit } from './VistaOutfit'
 import styles from './ArmarPage.module.css'
 
 export function ArmarPage() {
@@ -56,7 +56,7 @@ export function ArmarPage() {
       </header>
       <div className={styles.stage}>
         {elegidas.length > 0
-          ? <Collage prendaIds={ids} prendas={new Map(prendas.map((prenda) => [prenda.id, prenda]))} />
+          ? <VistaOutfit prendaIds={ids} prendas={new Map(prendas.map((prenda) => [prenda.id, prenda]))} />
           : <p>Toca las prendas de abajo para ir armando tu outfit.</p>}
       </div>
       <p className={styles.tip} role="status">{sugerencia}</p>

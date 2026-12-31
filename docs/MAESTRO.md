@@ -192,14 +192,16 @@ Sirve para decidir qué ponerse en menos de un minuto y para ver qué ropa no se
 6. Armar a mano: se elige una prenda por tipo y se usa hoy o se guarda.
 7. Maleta: según días, climas y planes propone un outfit por día y una lista para ir marcando lo empacado.
 
+8. Maniquí: el outfit de Hoy, Armar a mano y Guardados se puede ver puesto sobre una silueta 2D, y cada prenda se ajusta con el dedo.
+
 ### Datos
 
 | Registro | Campos |
 | --- | --- |
-| prenda | foto, nombre, tipo (superior, inferior, calzado, capa, accesorio), color principal, ocasiones, clima (cálido, templado, frío), formalidad de 1 a 5, veces usada, último uso, nota, precio en pesos enteros (opcional), en lavado |
+| prenda | foto, nombre, tipo (superior, inferior, calzado, capa, accesorio), color principal, ocasiones, clima (cálido, templado, frío), formalidad de 1 a 5, veces usada, último uso, nota, precio en pesos enteros (opcional), en lavado, ajuste en el maniquí (posición, tamaño y lugar) |
 | outfit | ids de prendas, fecha (vacía si se armó a mano y no se ha usado), ocasión, clima, nota |
 
-El outfit de hoy (fecha, filtros, prendas, candados y uso) se guarda en `armarioHoy`, un campo del registro único de `ajustes`. La maleta actual va igual, en `armarioMaleta`; hay una a la vez. No se crea otro registro en esa tabla.
+El outfit de hoy (fecha, filtros, prendas, candados y uso) se guarda en `armarioHoy`, un campo del registro único de `ajustes`. La maleta actual va igual, en `armarioMaleta`; hay una a la vez. La vista elegida (collage o maniquí) y la silueta van en `armarioManiqui`. No se crea otro registro en esa tabla.
 
 ### Reglas
 
@@ -215,6 +217,10 @@ El outfit de hoy (fecha, filtros, prendas, candados y uso) se guarda en `armario
 - Armar a mano no bloquea por reglas de color o formalidad, solo aconseja. Guardar un armado no suma uso.
 - Costo por uso es el precio dividido entre las veces usada. Sin usos se muestra como sin estrenar.
 - La maleta cumple las mismas reglas de color y formalidad cada día. Cambia de prenda superior mientras haya, repite cada inferior hasta dos veces y repite calzado y capa. No tiene en cuenta los días de descanso.
+
+- El maniquí solo viste prendas con el fondo quitado; las demás se listan con un enlace para quitárselo.
+- Cada prenda se acomoda sola según su contorno. El ajuste a mano se guarda en la prenda y se borra si cambia la foto.
+- El maniquí se dibuja en el dispositivo, sin internet ni IA. La ropa no se amolda al cuerpo.
 
 ### Para jugar con el diseño
 
@@ -233,7 +239,7 @@ El outfit de hoy (fecha, filtros, prendas, candados y uso) se guarda en `armario
 
 ### Ideas pendientes
 
-- Chat con IA y maniquí. Falta decidir cómo hacerlos, porque hoy la suite no usa red ni servicios externos.
+- Chat con IA. Falta que Santi vea opciones y costos, porque hoy la suite no usa red ni servicios externos.
 
 ## Temporizador de enfoque
 

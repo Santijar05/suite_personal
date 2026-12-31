@@ -1,0 +1,9 @@
+.svg { display: block; inline-size: 100%; block-size: 100%; min-block-size: 0; overflow: visible; }
+.svg[data-mover='true'] { cursor: grab; touch-action: none; }
+.body { fill: color-mix(in srgb, var(--lienzo-texto) 15%, var(--lienzo)); }
+.arm { fill: none; stroke: color-mix(in srgb, var(--lienzo-texto) 15%, var(--lienzo)); stroke-linecap: round; stroke-width: 15; }
+.shadow { fill: color-mix(in srgb, var(--lienzo-texto) 9%, var(--lienzo)); }
+.garment { filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 28%)); animation: vestir var(--normal) var(--curva) backwards; }
+.garment[data-elegida='false'] { opacity: 0.45; }
+@keyframes vestir { from { opacity: 0; transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .garment { animation: none; } }

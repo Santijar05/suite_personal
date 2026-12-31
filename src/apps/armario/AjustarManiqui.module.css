@@ -1,0 +1,9 @@
+.body { display: grid; min-inline-size: 0; gap: var(--espacio-3); }
+.stage { position: sticky; z-index: 1; inset-block-start: 0; box-shadow: 0 0 0 var(--espacio-4) var(--superficie); block-size: min(42dvh, 460px); overflow: hidden; border: var(--grosor) solid var(--borde); border-radius: var(--radio-tarjeta); padding: var(--espacio-2); background: var(--lienzo); }
+.pills { display: flex; gap: var(--espacio-2); overflow-x: auto; margin-inline: calc(var(--espacio-4) * -1); padding: var(--espacio-1) var(--espacio-4); scrollbar-width: none; }
+.fit { justify-self: start; }
+.range { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--espacio-3); font-size: var(--texto-s); }
+.range input { min-inline-size: 0; min-block-size: var(--toque); margin: 0; accent-color: var(--accion); }
+.hint { color: var(--texto-suave); font-size: var(--texto-s); }
+.silhouette { display: grid; gap: var(--espacio-2); font-size: var(--texto-s); }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--espacio-2); }

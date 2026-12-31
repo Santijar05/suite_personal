@@ -13,6 +13,7 @@ import { formatLocalDay, formatShortDay, localDayKey, monthWeeks } from '../../c
 import { borrarArmado, listOutfits, listPrendas, updateOutfitNota } from './store'
 import { ponerHoy } from './today'
 import type { Outfit, Prenda } from './types'
+import { VistaOutfit } from './VistaOutfit'
 import styles from './GuardadosPage.module.css'
 
 type Vista = 'collages' | 'calendario'
@@ -167,7 +168,7 @@ export function GuardadosPage() {
       <BottomSheet open={open !== null} title={open ? tituloDe(open) : 'Outfit'} onClose={() => setOpen(null)}>
         {open && (
           <div className={styles.sheet}>
-            <div className={`${styles.stage} ${styles.large}`}><Collage prendaIds={open.prendaIds} prendas={data.prendas} /></div>
+            <div className={`${styles.stage} ${styles.large}`}><VistaOutfit prendaIds={open.prendaIds} prendas={data.prendas} /></div>
             <p className={styles.meta}>{OCASION_LABELS[open.ocasion]}{open.clima && `, ${CLIMA_LABELS[open.clima].toLowerCase()}`}</p>
             <label className={styles.nota}>
               Nota

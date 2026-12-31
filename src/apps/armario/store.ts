@@ -56,6 +56,8 @@ export async function updatePrenda(id: string, input: PrendaInput, now = Date.no
     const current = await getPrenda(id)
     if (!current) throw new Error('La prenda ya no existe.')
     const updated: Prenda = { ...current, ...input, actualizadoEn: now }
+    // El ajuste del maniquí era para la foto anterior.
+    if (input.foto !== current.foto) delete updated.maniqui
     await db.prendas.put(updated)
     return updated
   })

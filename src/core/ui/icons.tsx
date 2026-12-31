@@ -19,5 +19,6 @@ export const IconoFlecha = () => <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
 export const IconoFiltros = () => <Icon><path d="M4 7h16M7 12h10M10 17h4" /></Icon>
 export const IconoCuadricula = () => <Icon><rect x="4" y="4" width="6.5" height="7" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="7" rx="1.5" /><rect x="4" y="14" width="6.5" height="6" rx="1.5" /><rect x="13.5" y="14" width="6.5" height="6" rx="1.5" /></Icon>
 export const IconoPerchero = () => <Icon><path d="M3 5h18M7 5v3M17 5v3" /><rect x="4" y="8" width="6" height="11" rx="1.5" /><rect x="14" y="8" width="6" height="11" rx="1.5" /></Icon>
+export const IconoManiqui = () => <Icon><circle cx="12" cy="5" r="2.5" /><path d="M6.5 14.5c0-3.3 2-5 5.5-5s5.5 1.7 5.5 5M9.5 13v8M14.5 13v8M12 17v4" /></Icon>
 export const IconoLista = () => <Icon><path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20" /><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" strokeWidth="2.8" /></Icon>
 export const IconoCandado = ({ cerrado }: { cerrado: boolean }) => <Icon><rect x="5" y="11" width="14" height="9.5" rx="2.5" fill={cerrado ? 'currentColor' : 'none'} /><path d={cerrado ? 'M8 11V8a4 4 0 0 1 8 0v3' : 'M8 11V7.5a4 4 0 0 1 7.6-1.7'} /></Icon>

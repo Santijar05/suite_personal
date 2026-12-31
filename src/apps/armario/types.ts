@@ -22,6 +22,20 @@ export type Clima = (typeof CLIMAS)[number]
 export type ColorPrenda = (typeof COLORES_PRENDA)[number]
 export type Formalidad = 1 | 2 | 3 | 4 | 5
 
+export const LUGARES_ACCESORIO = ['cabeza', 'ojos', 'cuello', 'cintura', 'muneca', 'mano'] as const
+export type LugarAccesorio = (typeof LUGARES_ACCESORIO)[number]
+
+/** Correcciones a mano sobre el lugar automático en el maniquí. */
+export type AjusteManiqui = {
+  x: number
+  y: number
+  escala: number
+  /** Solo accesorios. */
+  lugar?: LugarAccesorio
+  /** Solo calzado: la foto muestra un zapato y se repite en cada pie. */
+  porPie?: boolean
+}
+
 export type Prenda = {
   id: string
   foto: string
@@ -38,6 +52,7 @@ export type Prenda = {
   /** Pesos enteros. Las prendas anteriores a este campo no lo tienen. */
   precio?: number | null
   enLavado?: boolean
+  maniqui?: AjusteManiqui
   creadoEn: number
   actualizadoEn: number
 }
