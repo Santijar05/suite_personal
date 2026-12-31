@@ -1,7 +1,7 @@
 import { fitWithin } from './geometry'
 
 export const MAX_DATA_URL_BYTES = 300 * 1024
-const QUALITIES = [0.8, 0.7, 0.6, 0.5, 0.4, 0.3]
+const QUALITIES = [0.92, 0.86, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3]
 
 export type EncodedPhoto = {
   dataUrl: string
@@ -17,6 +17,31 @@ export type PhotoSource = {
   height: number
 }
 
+/**
+ * Reduce a la mitad por pasos. Un solo salto desde el tamaño de la cámara
+ * inventa rayas y manchas en las telas con trama.
+ */
+export function drawReduced(source: CanvasImageSource, sourceWidth: number, sourceHeight: number, width: number, height: number): HTMLCanvasElement {
+  let current = source
+  let currentWidth = sourceWidth
+  let currentHeight = sourceHeight
+  for (;;) {
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(width, Math.ceil(currentWidth / 2))
+    canvas.height = Math.max(height, Math.ceil(currentHeight / 2))
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Canvas no disponible')
+    context.imageSmoothingQuality = 'high'
+    context.drawImage(current, 0, 0, canvas.width, canvas.height)
+    // Safari guarda poca memoria para canvas: se libera cada paso intermedio.
+    if (current instanceof HTMLCanvasElement) current.width = 0
+    if (canvas.width === width && canvas.height === height) return canvas
+    current = canvas
+    currentWidth = canvas.width
+    currentHeight = canvas.height
+  }
+}
+
 export async function preparePhotoSource(file: File): Promise<PhotoSource> {
   let bitmap: ImageBitmap
   try {
@@ -27,13 +52,8 @@ export async function preparePhotoSource(file: File): Promise<PhotoSource> {
 
   try {
     const dimensions = fitWithin(bitmap.width, bitmap.height)
-    const canvas = document.createElement('canvas')
-    canvas.width = dimensions.width
-    canvas.height = dimensions.height
-    const context = canvas.getContext('2d')
-    if (!context) throw new Error('Canvas no disponible')
-    context.drawImage(bitmap, 0, 0, dimensions.width, dimensions.height)
-    return { ...dimensions, dataUrl: canvas.toDataURL('image/jpeg', 0.9) }
+    const canvas = drawReduced(bitmap, bitmap.width, bitmap.height, dimensions.width, dimensions.height)
+    return { ...dimensions, dataUrl: canvas.toDataURL('image/jpeg', 0.96) }
   } catch {
     throw new Error('No pude preparar esta foto. Prueba con otra imagen.')
   } finally {
@@ -71,6 +91,7 @@ function smallerCopy(source: HTMLCanvasElement): HTMLCanvasElement {
   canvas.height = Math.max(64, Math.round(source.height * 0.85))
   const context = canvas.getContext('2d')
   if (!context) throw new Error('Este navegador no pudo preparar la foto.')
+  context.imageSmoothingQuality = 'high'
   context.drawImage(source, 0, 0, canvas.width, canvas.height)
   return canvas
 }

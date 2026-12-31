@@ -94,7 +94,7 @@ Todo registro lleva `id` (uuid), `creadoEn` y `actualizadoEn` como marcas de tie
 
 - El botón Exportar genera un archivo `suite-respaldo-AAAA-MM-DD.json` con todas las tablas y las fotos como data URL.
 - El botón Importar valida la versión de esquema, muestra cuántos registros trae cada tabla y pide confirmación antes de reemplazar lo existente.
-- Las fotos se reducen al subirlas: máximo 1000 px por lado. La foto sin recorte de fondo se guarda como JPEG con calidad inicial 0.8; si quitar el fondo genera transparencia, se guarda como WebP y, si el navegador no puede generarlo, como PNG reducido. La prenda recortada se centra en el encuadre 4:5. En todos los casos el data URL guardado no supera 300 KB; si hace falta, baja primero la calidad y después el tamaño.
+- Las fotos se reducen al subirlas: por pasos de la mitad, para no alterar la textura de la tela, y se guardan a 800×1000 px. La foto sin recorte de fondo se guarda como JPEG con calidad inicial 0.92; si quitar el fondo genera transparencia, se guarda como WebP y, si el navegador no puede generarlo, como PNG reducido. La prenda recortada se centra en el encuadre 4:5. En todos los casos el data URL guardado no supera 300 KB; si hace falta, baja primero la calidad y después el tamaño.
 - Al arrancar se pide almacenamiento persistente con `navigator.storage.persist()`.
 - Si pasaron más de 14 días desde el último respaldo, la pantalla de inicio lo recuerda con un aviso discreto.
 

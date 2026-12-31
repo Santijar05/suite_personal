@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { dataUrlBytes, encodePhoto, MAX_DATA_URL_BYTES, preparePhotoSource } from './photo'
+import { dataUrlBytes, drawReduced, encodePhoto, MAX_DATA_URL_BYTES, preparePhotoSource } from './photo'
 
 type Encoded = { mimeType: string; size: number }
 let encodeAt: (width: number, height: number, mimeType: string, quality?: number) => Encoded
@@ -28,7 +28,7 @@ describe('compresión de fotos', () => {
   })
 
   it('baja la calidad JPEG antes de reducir el tamaño y cumple 300 KB como data URL', async () => {
-    encodeAt = (_width, _height, mimeType, quality) => ({ mimeType, size: quality === 0.8 ? 400000 : 250000 })
+    encodeAt = (_width, _height, mimeType, quality) => ({ mimeType, size: (quality ?? 0) > 0.8 ? 400000 : 250000 })
     const canvas = document.createElement('canvas')
     canvas.width = 800
     canvas.height = 1000
@@ -91,10 +91,18 @@ describe('lectura inicial de fotos', () => {
     const source = await preparePhotoSource(new File(['foto'], 'prenda.jpg', { type: 'image/jpeg' }))
 
     expect(decode).toHaveBeenCalledWith(expect.any(File), { imageOrientation: 'from-image' })
-    expect(source.width).toBe(1000)
-    expect(source.height).toBe(750)
+    expect(source.width).toBe(2000)
+    expect(source.height).toBe(1500)
     expect(source.dataUrl.startsWith('data:image/jpeg;base64,')).toBe(true)
     expect(close).toHaveBeenCalledOnce()
+  })
+
+  it('reduce por pasos, nunca más de la mitad de una vez, para no inventar patrones en la tela', () => {
+    const widths: number[] = []
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ({ drawImage: (_image: unknown, _x: number, _y: number, width: number) => widths.push(width) }) as unknown as CanvasRenderingContext2D)
+    const result = drawReduced(document.createElement('canvas'), 8000, 6000, 2000, 1500)
+    expect(widths).toEqual([4000, 2000])
+    expect([result.width, result.height]).toEqual([2000, 1500])
   })
 
   it('explica cuando el navegador no puede leer el archivo', async () => {

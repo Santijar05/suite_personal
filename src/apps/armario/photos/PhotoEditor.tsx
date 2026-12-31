@@ -49,6 +49,7 @@ export function PhotoEditor({ value, onChange, onBusyChange }: PhotoEditorProps)
     const context = canvasRef.current?.getContext('2d')
     if (!context || !image) return
     const transform = getCropTransform(source.width, source.height, crop)
+    context.imageSmoothingQuality = 'high'
     context.clearRect(0, 0, CROP_WIDTH, CROP_HEIGHT)
     context.drawImage(image, transform.offsetX, transform.offsetY, transform.width, transform.height)
   }, [crop, image, source, showCut])

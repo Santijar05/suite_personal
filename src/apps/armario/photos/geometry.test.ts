@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { centeredCrop, fitWithin, getCropTransform } from './geometry'
 
 describe('geometría de fotos', () => {
-  it('reduce el lado mayor a 1000 px antes de encuadrar y conserva la proporción', () => {
-    expect(fitWithin(4000, 3000)).toEqual({ width: 1000, height: 750 })
-    expect(fitWithin(3000, 4000)).toEqual({ width: 750, height: 1000 })
+  it('reduce el lado mayor a 2000 px antes de encuadrar y conserva la proporción', () => {
+    expect(fitWithin(4000, 3000)).toEqual({ width: 2000, height: 1500 })
+    expect(fitWithin(3000, 4000)).toEqual({ width: 1500, height: 2000 })
     expect(fitWithin(600, 900)).toEqual({ width: 600, height: 900 })
   })
 

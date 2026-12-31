@@ -1,5 +1,7 @@
 export const CROP_WIDTH = 800
 export const CROP_HEIGHT = 1000
+/** La copia de trabajo es más grande que la foto final: así acercar no pierde detalle. */
+export const WORK_EDGE = 2000
 
 export type Crop = {
   zoom: number
@@ -13,7 +15,7 @@ export type CropTransform = Crop & {
   height: number
 }
 
-export function fitWithin(width: number, height: number, maxEdge = 1000): { width: number; height: number } {
+export function fitWithin(width: number, height: number, maxEdge = WORK_EDGE): { width: number; height: number } {
   const scale = Math.min(1, maxEdge / Math.max(width, height))
   return {
     width: Math.max(1, Math.round(width * scale)),

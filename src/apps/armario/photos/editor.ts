@@ -22,20 +22,24 @@ export function initialCrop(source: PhotoSource): Crop {
   return centeredCrop(source.width, source.height)
 }
 
-function createFrame(): [HTMLCanvasElement, CanvasRenderingContext2D] {
+/** El recorte se calcula algo más grande, porque después la prenda se reescala. */
+const CUTOUT_SCALE = 1.25
+
+function createFrame(scale = 1): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement('canvas')
-  canvas.width = CROP_WIDTH
-  canvas.height = CROP_HEIGHT
+  canvas.width = CROP_WIDTH * scale
+  canvas.height = CROP_HEIGHT * scale
   const context = canvas.getContext('2d', { willReadFrequently: true })
   if (!context) throw new Error('Este navegador no pudo preparar la foto.')
+  context.imageSmoothingQuality = 'high'
   return [canvas, context]
 }
 
-async function renderCrop(source: PhotoSource, crop: Crop): Promise<[HTMLCanvasElement, CanvasRenderingContext2D]> {
+async function renderCrop(source: PhotoSource, crop: Crop, scale = 1): Promise<[HTMLCanvasElement, CanvasRenderingContext2D]> {
   const image = await loadPhotoImage(source.dataUrl)
-  const [canvas, context] = createFrame()
+  const [canvas, context] = createFrame(scale)
   const transform = getCropTransform(source.width, source.height, crop)
-  context.drawImage(image, transform.offsetX, transform.offsetY, transform.width, transform.height)
+  context.drawImage(image, transform.offsetX * scale, transform.offsetY * scale, transform.width * scale, transform.height * scale)
   return [canvas, context]
 }
 
@@ -45,7 +49,7 @@ export async function cropPhoto(source: PhotoSource, crop: Crop): Promise<Encode
 }
 
 export async function cutOutPhoto(source: PhotoSource, crop: Crop, intensity: number): Promise<EncodedPhoto> {
-  const [canvas, context] = await renderCrop(source, crop)
+  const [canvas, context] = await renderCrop(source, crop, CUTOUT_SCALE)
   const pixels = context.getImageData(0, 0, canvas.width, canvas.height)
   const result = await removeBackgroundOffscreen({ width: canvas.width, height: canvas.height, data: pixels.data }, { intensity })
 
@@ -61,7 +65,6 @@ export async function cutOutPhoto(source: PhotoSource, crop: Crop, intensity: nu
   context.putImageData(new ImageData(new Uint8ClampedArray(result.data), result.width, result.height), 0, 0)
   const [frame, frameContext] = createFrame()
   const target = fitContent(bounds.width, bounds.height)
-  frameContext.imageSmoothingQuality = 'high'
   frameContext.drawImage(canvas, bounds.x, bounds.y, bounds.width, bounds.height, target.x, target.y, target.width, target.height)
   return encodePhoto(frame, { transparent: true })
 }
