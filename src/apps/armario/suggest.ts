@@ -57,7 +57,7 @@ function shuffle<T>(values: T[], random: () => number): T[] {
 
 type Regla = (prendas: Prenda[]) => boolean
 type Extras = { capa: boolean; accesorio: boolean }
-type Candidatas = Record<TipoPrenda, Prenda[]>
+export type Candidatas = Record<TipoPrenda, Prenda[]>
 
 function buscar(candidatas: Candidatas, extras: Extras, combina: Regla, acepta: (prendas: Prenda[]) => boolean): Prenda[] | null {
   const capas = extras.capa ? candidatas.capa : [null]
@@ -79,12 +79,19 @@ function buscar(candidatas: Candidatas, extras: Extras, combina: Regla, acepta: 
   return null
 }
 
-function explicarFalta(prendas: Prenda[], filtros: Filtros, candidatas: Candidatas): Falta {
+export function explicarFalta(prendas: Prenda[], filtros: Filtros, candidatas: Candidatas): Falta {
   for (const tipo of BASE) {
     if (candidatas[tipo].length > 0) continue
     const delTipo = prendas.filter((prenda) => prenda.tipo === tipo)
     const nombre = NOMBRE_TIPO[tipo]
-    if (delTipo.some((prenda) => sirvePara(prenda, filtros))) {
+    const sirven = delTipo.filter((prenda) => sirvePara(prenda, filtros))
+    if (sirven.length > 0 && sirven.every((prenda) => prenda.enLavado)) {
+      return { tipo, mensaje: `Tus opciones de ${nombre} para esta ocasión y clima están en lavado.` }
+    }
+    if (sirven.some((prenda) => prenda.enLavado)) {
+      return { tipo, mensaje: `Tus opciones de ${nombre} para esta ocasión y clima están en lavado o las usaste en los últimos ${DIAS_DE_DESCANSO} días.` }
+    }
+    if (sirven.length > 0) {
       return { tipo, mensaje: `Ya usaste en los últimos ${DIAS_DE_DESCANSO} días todas tus opciones de ${nombre} para esta ocasión y clima.` }
     }
     const ocasion = `para ${OCASION_LABELS[filtros.ocasion].toLowerCase()}`
@@ -103,6 +110,8 @@ function explicarFalta(prendas: Prenda[], filtros: Filtros, candidatas: Candidat
 
 export function suggestOutfit({ prendas, filtros, fijadas = [], anterior = [], ahora, random = Math.random }: SuggestInput): Sugerencia {
   const locked = prendas.filter((prenda) => fijadas.includes(prenda.id))
+  const sucia = locked.find((prenda) => prenda.enLavado)
+  if (sucia) return { ok: false, falta: { mensaje: `${sucia.nombre} está en lavado. Quítale el candado.` } }
   const invalid = locked.find((prenda) => !sirvePara(prenda, filtros))
   if (invalid) return { ok: false, falta: { mensaje: `${invalid.nombre} no sirve para esta ocasión y clima. Quítale el candado.` } }
 
@@ -110,7 +119,7 @@ export function suggestOutfit({ prendas, filtros, fijadas = [], anterior = [], a
     const fija = locked.find((prenda) => prenda.tipo === tipo)
     // El candado es una elección de la persona: se salta el descanso.
     if (fija) return [fija]
-    return shuffle(prendas.filter((prenda) => prenda.tipo === tipo && sirvePara(prenda, filtros) && !descansa(prenda, ahora)), random)
+    return shuffle(prendas.filter((prenda) => prenda.tipo === tipo && sirvePara(prenda, filtros) && !prenda.enLavado && !descansa(prenda, ahora)), random)
   }
   const candidatas: Candidatas = {
     superior: candidatasDe('superior'),

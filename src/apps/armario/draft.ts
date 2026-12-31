@@ -8,6 +8,8 @@ export type PrendaDraft = {
   climas: Clima[]
   formalidad: Formalidad | null
   nota: string
+  /** Solo dígitos, como se escribe. */
+  precio: string
 }
 
 export const emptyDraft: PrendaDraft = {
@@ -18,6 +20,7 @@ export const emptyDraft: PrendaDraft = {
   climas: [],
   formalidad: null,
   nota: '',
+  precio: '',
 }
 
 export function draftAfterSave(previous: PrendaDraft): PrendaDraft {
@@ -29,10 +32,11 @@ export function draftAfterSave(previous: PrendaDraft): PrendaDraft {
     climas: [...previous.climas],
     formalidad: previous.formalidad,
     nota: '',
+    precio: '',
   }
 }
 
 export function draftFromPrenda(prenda: Prenda): PrendaDraft {
-  const { nombre, tipo, color, ocasiones, climas, formalidad, nota } = prenda
-  return { nombre, tipo, color, ocasiones: [...ocasiones], climas: [...climas], formalidad, nota }
+  const { nombre, tipo, color, ocasiones, climas, formalidad, nota, precio } = prenda
+  return { nombre, tipo, color, ocasiones: [...ocasiones], climas: [...climas], formalidad, nota, precio: precio ? String(precio) : '' }
 }

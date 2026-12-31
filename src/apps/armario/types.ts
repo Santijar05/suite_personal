@@ -35,6 +35,9 @@ export type Prenda = {
   vecesUsada: number
   ultimoUso: number | null
   nota: string
+  /** Pesos enteros. Las prendas anteriores a este campo no lo tienen. */
+  precio?: number | null
+  enLavado?: boolean
   creadoEn: number
   actualizadoEn: number
 }
@@ -42,7 +45,8 @@ export type Prenda = {
 export type Outfit = {
   id: string
   prendaIds: string[]
-  fecha: string
+  /** null: armado a mano y guardado para después. */
+  fecha: string | null
   ocasion: Ocasion
   clima?: Clima
   nota: string

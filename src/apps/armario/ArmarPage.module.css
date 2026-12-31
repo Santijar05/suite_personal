@@ -1,0 +1,17 @@
+.page { display: grid; gap: var(--espacio-3); }
+.header { display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-2); }
+.title { font-size: var(--titulo-m); }
+.back { min-block-size: var(--toque); padding-inline: var(--espacio-3); font-size: var(--texto-s); }
+/* El outfit queda a la vista mientras se recorren las prendas. */
+.stage { position: sticky; z-index: 1; inset-block-start: calc(var(--espacio-2) + env(safe-area-inset-top)); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); block-size: clamp(200px, 34dvh, 420px); overflow: hidden; border: var(--grosor) solid var(--borde); border-radius: var(--radio-tarjeta); padding: var(--espacio-4); background: var(--lienzo); color: var(--lienzo-texto); }
+.stage > p { place-self: center; max-inline-size: 26ch; text-align: center; }
+.tip { color: var(--texto-suave); font-size: var(--texto-s); }
+.tip:empty { display: none; }
+.error { font-weight: 600; }
+/* Siempre a mano, por encima de la navegación. */
+.actions { position: sticky; z-index: 1; inset-block-end: calc(84px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--espacio-2); }
+.actions button { box-shadow: var(--sombra); }
+.actions button:first-child { background: var(--superficie); }
+.actions button:disabled { opacity: 1; background: var(--hundido); border-color: var(--borde); color: var(--texto-suave); }
+:global([data-tema='papel']) .stage { box-shadow: var(--sombra); }
+@media (min-width: 900px) { .actions { inset-block-end: var(--espacio-4); justify-content: end; grid-template-columns: repeat(2, minmax(0, 200px)); } }

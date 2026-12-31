@@ -12,6 +12,7 @@ describe('carga rápida de prendas', () => {
       climas: ['calido' as const, 'templado' as const],
       formalidad: 2 as const,
       nota: 'No repetir esta nota',
+      precio: '80000',
     }
 
     expect(draftAfterSave(previous)).toEqual({
@@ -22,6 +23,7 @@ describe('carga rápida de prendas', () => {
       climas: ['calido', 'templado'],
       formalidad: 2,
       nota: '',
+      precio: '',
     })
   })
 })

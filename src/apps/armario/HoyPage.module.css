@@ -41,6 +41,10 @@
 .worn { display: grid; gap: var(--espacio-3); }
 .worn .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .worn p { font-weight: 600; }
+.laundry { display: flex; flex-wrap: wrap; gap: var(--espacio-2); }
+.laundry span { flex-basis: 100%; color: var(--texto-suave); font-size: var(--texto-s); }
+.more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espacio-2); }
+.more a { padding-inline: var(--espacio-2); border-color: transparent; background: var(--hundido); font-size: var(--texto-s); }
 .falta { display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-3); border-radius: var(--radio-boton); padding: var(--espacio-3) var(--espacio-4); background: var(--hundido); }
 .nothing { display: grid; justify-items: center; gap: var(--espacio-4); border: var(--grosor) solid var(--borde); border-radius: var(--radio-tarjeta); padding: var(--espacio-6) var(--espacio-4); background: var(--superficie); text-align: center; }
 .nothing svg { inline-size: 140px; }

@@ -33,7 +33,7 @@ async function allPrendas(): Promise<Prenda[]> {
 }
 
 function recompute(hoy: OutfitDeHoy, prendas: Prenda[], now: number, random: () => number, anterior: string[] = []): HoyVista {
-  const fijadas = hoy.fijadas.filter((id) => prendas.some((prenda) => prenda.id === id && sirvePara(prenda, hoy)))
+  const fijadas = hoy.fijadas.filter((id) => prendas.some((prenda) => prenda.id === id && !prenda.enLavado && sirvePara(prenda, hoy)))
   const result = suggestOutfit({ prendas, filtros: hoy, fijadas, anterior, ahora: now, random })
   return {
     hoy: { ...hoy, fecha: localDayKey(new Date(now)), fijadas, usado: null, prendaIds: result.ok ? result.prendaIds : [] },
@@ -49,7 +49,7 @@ export function loadHoy(now = Date.now(), random = Math.random): Promise<HoyVist
     if (prendas.length === 0) return null
     const saved = await readHoy()
     if (saved && saved.fecha === localDayKey(new Date(now))) {
-      const complete = saved.prendaIds.length > 0 && saved.prendaIds.every((id) => prendas.some((prenda) => prenda.id === id))
+      const complete = saved.prendaIds.length > 0 && saved.prendaIds.every((id) => prendas.some((prenda) => prenda.id === id && !prenda.enLavado))
       if (complete || saved.usado) return { hoy: saved, prendas, falta: null }
       const view = recompute(saved, prendas, now, random)
       await writeHoy(view.hoy, now)
@@ -92,6 +92,14 @@ export function alternarCandado(id: string, now = Date.now()): Promise<HoyVista 
   }))
 }
 
+/** Pone una combinación elegida por la persona como outfit de hoy. No revisa las reglas de la sugerencia. */
+export function ponerHoy(prendaIds: string[], filtros: Partial<Filtros>, now = Date.now()): Promise<void> {
+  return db.transaction('rw', db.ajustes, async () => {
+    const { ocasion, clima } = (await readHoy()) ?? FILTROS_INICIALES
+    await writeHoy({ ocasion: filtros.ocasion ?? ocasion, clima: filtros.clima ?? clima, fecha: localDayKey(new Date(now)), prendaIds, fijadas: [], usado: null }, now)
+  })
+}
+
 /** Suma un uso a cada prenda y guarda el outfit. Repetirlo sobre la misma sugerencia no hace nada. */
 export function marcarPuesto(now = Date.now(), outfitId = createId()): Promise<HoyVista | null> {
   return db.transaction('rw', db.ajustes, db.prendas, db.outfits, async () => {
@@ -123,6 +131,8 @@ export function deshacerPuesto(now = Date.now()): Promise<HoyVista | null> {
         if (!prenda) continue
         await db.prendas.put({
           ...prenda,
+          // Salió limpia: si se marcó para lavar después de usarla, también se deshace.
+          enLavado: false,
           vecesUsada: Math.max(0, prenda.vecesUsada - 1),
           ultimoUso: prenda.ultimoUso === momento ? ultimoUso : prenda.ultimoUso,
           actualizadoEn: now,

@@ -16,3 +16,9 @@
 .bars li { display: grid; grid-template-columns: 1fr auto; gap: var(--espacio-1) var(--espacio-3); font-size: var(--texto-s); }
 .bars b { font-variant-numeric: tabular-nums; }
 .bars i { grid-column: 1 / -1; display: block; block-size: 8px; border-radius: var(--radio-pill); background: var(--color-app); }
+.costs { margin: 0; padding: 0; list-style: none; }
+.costs a { display: grid; min-block-size: 64px; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: var(--espacio-3); border-block-start: var(--grosor) solid var(--borde); padding-block: var(--espacio-2); color: var(--texto); font-size: var(--texto-s); text-decoration: none; }
+.costs img { inline-size: 44px; aspect-ratio: 4 / 5; object-fit: contain; border: var(--grosor) solid var(--borde); border-radius: min(var(--radio-boton), 8px); background: var(--lienzo); }
+.costs span { display: grid; overflow-wrap: anywhere; font-weight: 600; }
+.costs small { color: var(--texto-suave); font-size: var(--texto-xs); font-weight: 400; }
+.costs b { font-variant-numeric: tabular-nums; }

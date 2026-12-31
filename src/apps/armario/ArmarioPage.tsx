@@ -10,7 +10,7 @@ import { SegmentedControl } from '../../core/ui/SegmentedControl'
 import { Chaqueta } from '../../core/ui/illustrations'
 import { CLIMA_LABELS, OCASION_LABELS, TIPO_LABELS } from './catalog'
 import { ColorChoices } from './ColorChoices'
-import { filterPrendas, listPrendas, type PrendaFilters } from './store'
+import { filterPrendas, listPrendas, setEnLavado, type PrendaFilters } from './store'
 import { CLIMAS, OCASIONES, TIPOS_PRENDA, type Prenda } from './types'
 import styles from './ArmarioPage.module.css'
 
@@ -52,6 +52,14 @@ export function ArmarioPage() {
     )
   }
 
+  const sucias = prendas.filter((prenda) => prenda.enLavado)
+
+  async function todoLimpio() {
+    await setEnLavado(sucias.map((prenda) => prenda.id), false)
+    setPrendas(await listPrendas())
+    setFilters((current) => ({ ...current, enLavado: undefined }))
+  }
+
   const filtered = filterPrendas(prendas, filters)
   const extraCount = [filters.color, filters.ocasion, filters.clima].filter(Boolean).length
   const viewClass = vista === 'catalogo' ? styles.catalog : vista === 'perchero' ? styles.rack : styles.list
@@ -70,7 +78,12 @@ export function ArmarioPage() {
             {TIPO_LABELS[tipo]}
           </Pill>
         ))}
+        {(sucias.length > 0 || filters.enLavado) && (
+          <Pill active={filters.enLavado} onClick={() => setFilters((current) => ({ ...current, enLavado: current.enLavado ? undefined : true }))}>En lavado ({sucias.length})</Pill>
+        )}
       </div>
+
+      {filters.enLavado && sucias.length > 0 && <Button variant="quiet" onClick={() => void todoLimpio()}>Todo está limpio</Button>}
 
       <div className={styles.tools}>
         <Button variant="quiet" className={styles.filterButton} onClick={() => setSheetOpen(true)} aria-haspopup="dialog">
@@ -103,7 +116,7 @@ export function ArmarioPage() {
                   />
                 </span>
                 <span className={styles.name}>{prenda.nombre}</span>
-                <span className={styles.type}>{TIPO_LABELS[prenda.tipo]}</span>
+                <span className={styles.type}>{TIPO_LABELS[prenda.tipo]}{prenda.enLavado && ', en lavado'}</span>
               </Link>
             </li>
           ))}

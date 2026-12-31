@@ -189,6 +189,28 @@ describe('pantallas iniciales del armario', () => {
     expect(container.querySelectorAll('li img')).toHaveLength(3)
   })
 
+  it('arma un outfit a mano, lo guarda y lo pone como el de hoy', async () => {
+    const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 80)) })
+    await db.prendas.bulkAdd([
+      prenda('camiseta', 'Camiseta azul'),
+      prenda('buso', 'Buso sucio', { enLavado: true }),
+      prenda('jean', 'Jean negro', { tipo: 'inferior', color: 'negro' }),
+    ])
+    await open('/armario/armar')
+    await settle()
+    expect(buttonNamed('Buso sucio')?.disabled).toBe(true)
+    expect(buttonNamed('Usar hoy')?.disabled).toBe(true)
+    await click(buttonNamed('Camiseta azul'))
+    await click(buttonNamed('Jean negro'))
+    await click(buttonNamed('Guardar'))
+    await settle()
+    expect(container.querySelector('h1')?.textContent).toBe('Guardados')
+    await click(buttonNamed('Armado por ti'))
+    await click(buttonNamed('Usar hoy'))
+    await settle()
+    expect(container.querySelector('figcaption')?.textContent).toBe('Camiseta azul, Jean negro')
+  })
+
   it('si falta calzado lo dice y ofrece agregarlo con los datos puestos', async () => {
     await db.prendas.bulkAdd([prenda('camiseta', 'Camiseta azul'), prenda('jean', 'Jean', { tipo: 'inferior' })])
     await open('/armario/hoy')

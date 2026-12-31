@@ -25,7 +25,10 @@
 .tagSection h2, .note h2 { font-size: var(--titulo-s); }
 .tags { display: flex; flex-wrap: wrap; gap: var(--espacio-2); margin: 0; padding: 0; list-style: none; }
 .tags li { border: var(--grosor) solid var(--borde); border-radius: var(--radio-pill); padding: var(--espacio-1) var(--espacio-3); font-size: var(--texto-s); }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-block: var(--grosor) solid var(--borde); padding-block: var(--espacio-4); }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espacio-4) var(--espacio-3); margin: 0; border-block: var(--grosor) solid var(--borde); padding-block: var(--espacio-4); }
+.laundry { display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-3); }
+.laundry p { color: var(--texto-suave); font-size: var(--texto-s); }
+.laundry button { flex: none; }
 .stats div { display: grid; gap: var(--espacio-1); }
 .stats dt { color: var(--texto-suave); font-size: var(--texto-s); }
 .stats dd { margin: 0; font-family: var(--fuente-titulo); font-size: var(--titulo-l); line-height: 1.1; }

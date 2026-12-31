@@ -66,7 +66,7 @@ export function PrendaForm({ prenda }: { prenda?: Prenda }) {
 
   async function save(addAnother: boolean) {
     if (savingRef.current || photoBusy || reading) return
-    const { nombre, tipo, color, ocasiones, climas, formalidad, nota } = draft
+    const { nombre, tipo, color, ocasiones, climas, formalidad, nota, precio } = draft
     if (!photo && !prenda) {
       setError('Añade una foto para continuar.')
       return
@@ -82,7 +82,7 @@ export function PrendaForm({ prenda }: { prenda?: Prenda }) {
     setStatus('')
     try {
       const foto = photo ? await finalPhoto(photo) : { foto: prenda!.foto, fotoRecortada: prenda!.fotoRecortada }
-      const input: PrendaInput = { ...foto, nombre: nombre.trim(), tipo, color, ocasiones, climas, formalidad, nota: nota.trim() }
+      const input: PrendaInput = { ...foto, nombre: nombre.trim(), tipo, color, ocasiones, climas, formalidad, nota: nota.trim(), precio: Number(precio) || null }
       const saved = prenda ? await updatePrenda(prenda.id, input) : await createPrenda(input)
       if (addAnother) {
         setDraft(draftAfterSave(draft))
@@ -200,6 +200,21 @@ export function PrendaForm({ prenda }: { prenda?: Prenda }) {
             ))}
           </div>
         </fieldset>
+
+        <div className={styles.textField}>
+          <label htmlFor="garment-price">Precio en pesos <span className={styles.optional}>(opcional, para ver el costo por uso)</span></label>
+          <input
+            id="garment-price"
+            value={draft.precio && Number(draft.precio).toLocaleString('es-CO')}
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="Ej. 80.000"
+            onChange={(event) => {
+              const precio = event.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9)
+              setDraft((current) => ({ ...current, precio }))
+            }}
+          />
+        </div>
 
         <div className={styles.textField}>
           <label htmlFor="garment-note">Nota <span className={styles.optional}>(opcional)</span></label>

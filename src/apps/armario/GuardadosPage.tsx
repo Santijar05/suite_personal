@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { BottomSheet } from '../../core/ui/BottomSheet'
 import { Button } from '../../core/ui/Button'
 import { EmptyState } from '../../core/ui/EmptyState'
@@ -9,7 +10,8 @@ import { SegmentedControl } from '../../core/ui/SegmentedControl'
 import { CLIMA_LABELS, OCASION_LABELS } from './catalog'
 import { Collage } from './Collage'
 import { formatLocalDay, formatShortDay, localDayKey, monthWeeks } from '../../core/dates'
-import { listOutfits, listPrendas, updateOutfitNota } from './store'
+import { borrarArmado, listOutfits, listPrendas, updateOutfitNota } from './store'
+import { ponerHoy } from './today'
 import type { Outfit, Prenda } from './types'
 import styles from './GuardadosPage.module.css'
 
@@ -51,12 +53,18 @@ function Calendario({ outfits, prendas, onOpen }: Data & { onOpen: (outfit: Outf
   )
 }
 
+function tituloDe({ fecha }: Outfit): string {
+  return fecha ? formatShortDay(fecha) : 'Armado por ti'
+}
+
 export function GuardadosPage() {
+  const navigate = useNavigate()
   const [data, setData] = useState<Data | null>(null)
   const [vista, setVista] = useState<Vista>('collages')
   const [open, setOpen] = useState<Outfit | null>(null)
   const [nota, setNota] = useState('')
   const [error, setError] = useState('')
+  const [borrando, setBorrando] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -70,8 +78,9 @@ export function GuardadosPage() {
   if (data.outfits.length === 0) {
     return (
       <div className={styles.page}>
-        <EmptyState title="Guardados" description="Cuando toques “Me lo puse” en tu outfit de hoy, quedará aquí con su fecha." color="--app-armario"><Pantalon /></EmptyState>
+        <EmptyState title="Guardados" description="Cuando toques “Me lo puse” en tu outfit de hoy, quedará aquí con su fecha. También puedes armar uno tú y guardarlo." color="--app-armario"><Pantalon /></EmptyState>
         <LinkButton to="/armario/hoy">Ver el outfit de hoy</LinkButton>
+        <LinkButton to="/armario/armar" variant="quiet">Armar a mano</LinkButton>
       </div>
     )
   }
@@ -80,6 +89,7 @@ export function GuardadosPage() {
     setOpen(outfit)
     setNota(outfit.nota)
     setError('')
+    setBorrando(false)
   }
 
   async function saveNota() {
@@ -93,26 +103,68 @@ export function GuardadosPage() {
     }
   }
 
+  async function usarHoy(outfit: Outfit) {
+    try {
+      await ponerHoy(outfit.prendaIds, { ocasion: outfit.ocasion, clima: outfit.clima })
+      navigate('/armario/hoy')
+    } catch {
+      setError('No pude poner este outfit hoy. Inténtalo de nuevo.')
+    }
+  }
+
+  async function borrar(outfit: Outfit) {
+    if (!borrando) return setBorrando(true)
+    try {
+      await borrarArmado(outfit.id)
+      setData((current) => current && { ...current, outfits: current.outfits.filter((item) => item.id !== outfit.id) })
+      setOpen(null)
+    } catch {
+      setError('No pude eliminar el outfit. Inténtalo de nuevo.')
+    }
+  }
+
+  /** Por qué no se puede repetir hoy, o null si todo está limpio y en el armario. */
+  function impedimento(outfit: Outfit): string | null {
+    const piezas = outfit.prendaIds.map((id) => data?.prendas.get(id))
+    if (piezas.some((prenda) => !prenda)) return 'Ya no tienes todas las prendas de este outfit.'
+    const sucias = piezas.filter((prenda) => prenda?.enLavado).map((prenda) => prenda?.nombre)
+    return sucias.length > 0 ? `En lavado: ${sucias.join(', ')}.` : null
+  }
+
+  const armados = data.outfits.filter((outfit) => outfit.fecha === null)
+  const usados = data.outfits.filter((outfit) => outfit.fecha !== null)
+  const aviso = open && impedimento(open)
+  const tarjetas = (outfits: Outfit[]) => (
+    <ul className={styles.grid} role="list">
+      {outfits.map((outfit) => (
+        <li key={outfit.id}>
+          <button type="button" className={styles.card} onClick={() => show(outfit)}>
+            <span className={styles.stage}><Collage prendaIds={outfit.prendaIds} prendas={data.prendas} decorativo /></span>
+            <strong>{tituloDe(outfit)}</strong>
+            <span className={styles.meta}>{OCASION_LABELS[outfit.ocasion]}{outfit.nota && `. ${outfit.nota}`}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>Guardados</h1>
+      <header className={styles.header}>
+        <h1 className={styles.title}>Guardados</h1>
+        <LinkButton to="/armario/armar" variant="quiet" className={styles.add}>Armar a mano</LinkButton>
+      </header>
       <SegmentedControl<Vista> label="Vista de guardados" value={vista} onChange={setVista} options={[{ value: 'collages', label: 'Collages' }, { value: 'calendario', label: 'Calendario' }]} />
 
       {vista === 'calendario' ? <Calendario {...data} onOpen={show} /> : (
-        <ul className={styles.grid} role="list">
-          {data.outfits.map((outfit) => (
-            <li key={outfit.id}>
-              <button type="button" className={styles.card} onClick={() => show(outfit)}>
-                <span className={styles.stage}><Collage prendaIds={outfit.prendaIds} prendas={data.prendas} decorativo /></span>
-                <strong>{formatShortDay(outfit.fecha)}</strong>
-                <span className={styles.meta}>{OCASION_LABELS[outfit.ocasion]}{outfit.nota && `. ${outfit.nota}`}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          {armados.length > 0 && tarjetas(armados)}
+          {armados.length > 0 && usados.length > 0 && <h2 className={styles.subtitle}>Los que ya usaste</h2>}
+          {tarjetas(usados)}
+        </>
       )}
 
-      <BottomSheet open={open !== null} title={open ? formatShortDay(open.fecha) : 'Outfit'} onClose={() => setOpen(null)}>
+      <BottomSheet open={open !== null} title={open ? tituloDe(open) : 'Outfit'} onClose={() => setOpen(null)}>
         {open && (
           <div className={styles.sheet}>
             <div className={`${styles.stage} ${styles.large}`}><Collage prendaIds={open.prendaIds} prendas={data.prendas} /></div>
@@ -122,7 +174,12 @@ export function GuardadosPage() {
               <textarea rows={2} maxLength={300} value={nota} placeholder="Dónde lo usaste o qué cambiarías" onChange={(event) => setNota(event.target.value)} />
             </label>
             {error && <p role="alert">{error}</p>}
-            <Button onClick={() => void saveNota()}>Guardar nota</Button>
+            {aviso && <p className={styles.meta}>{aviso}</p>}
+            <div className={styles.actions}>
+              {open.fecha === null && <Button variant="quiet" onClick={() => void borrar(open)}>{borrando ? 'Sí, eliminar' : 'Eliminar'}</Button>}
+              {nota.trim() !== open.nota && <Button variant="quiet" onClick={() => void saveNota()}>Guardar nota</Button>}
+              <Button disabled={aviso !== null} onClick={() => void usarHoy(open)}>Usar hoy</Button>
+            </div>
           </div>
         )}
       </BottomSheet>

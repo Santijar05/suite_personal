@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { EmptyState } from '../../core/ui/EmptyState'
 import { LinkButton } from '../../core/ui/LinkButton'
 import { Zapato } from '../../core/ui/illustrations'
-import { masUsadas, prendasOlvidadas, resumenUso } from './stats'
+import { formatPesos } from '../../core/money'
+import { masUsadas, prendasOlvidadas, resumenCosto, resumenUso } from './stats'
 import { listOutfits, listPrendas } from './store'
 import type { Outfit, Prenda } from './types'
 import styles from './UsoPage.module.css'
@@ -30,6 +31,7 @@ export function UsoPage() {
 
   const olvidadas = prendasOlvidadas(prendas, now)
   const top = masUsadas(prendas)
+  const costos = resumenCosto(prendas)
   const { outfitsDelMes, porcentajeActivo } = resumenUso(prendas, outfits, now)
 
   return (
@@ -71,6 +73,26 @@ export function UsoPage() {
             ))}
           </ol>
         ) : <p className={styles.muted}>Marca un outfit con “Me lo puse” y aquí empieza la cuenta.</p>}
+      </section>
+
+      <section className={styles.section} aria-labelledby="costo">
+        <h2 id="costo">Costo por uso</h2>
+        {costos.conPrecio > 0 ? (
+          <>
+            <p className={styles.muted}>Tienes {formatPesos(costos.total)} en {costos.conPrecio === 1 ? 'una prenda con precio' : `${costos.conPrecio} prendas con precio`}.{costos.sinEstrenar.length > 0 && ` Sin estrenar: ${costos.sinEstrenar.map((prenda) => prenda.nombre).join(', ')}.`}</p>
+            <ol className={styles.costs} role="list">
+              {costos.usadas.map(({ prenda, costo }) => (
+                <li key={prenda.id}>
+                  <Link to={`/armario/prenda/${prenda.id}`}>
+                    <img src={prenda.foto} alt="" loading="lazy" decoding="async" />
+                    <span>{prenda.nombre}<small>{formatPesos(prenda.precio ?? 0)} en {prenda.vecesUsada} {prenda.vecesUsada === 1 ? 'uso' : 'usos'}</small></span>
+                    <b>{formatPesos(costo)}</b>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </>
+        ) : <p className={styles.muted}>Edita una prenda y ponle precio para ver cuánto te ha costado cada puesta.</p>}
       </section>
     </div>
   )

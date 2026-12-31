@@ -9,6 +9,7 @@ import { Chaqueta, Zapato } from '../../core/ui/illustrations'
 import { CLIMA_LABELS, OCASION_LABELS } from './catalog'
 import { Collage } from './Collage'
 import { alternarCandado, cambiarFiltros, deshacerPuesto, loadHoy, marcarPuesto, otraSugerencia, type HoyVista } from './today'
+import { setEnLavado } from './store'
 import { CLIMAS, OCASIONES } from './types'
 import styles from './HoyPage.module.css'
 
@@ -103,6 +104,12 @@ export function HoyPage() {
       {hoy.usado ? (
         <div className={styles.worn}>
           <p role="status">Te lo pusiste hoy. Quedó en Guardados.</p>
+          <div className={styles.laundry} role="group" aria-label="Mandar al lavado">
+            <span>¿Algo va al lavado?</span>
+            {hoy.prendaIds.map((id) => prendas.get(id)).map((prenda) => prenda && (
+              <Pill key={prenda.id} active={prenda.enLavado === true} onClick={() => void run(async () => { await setEnLavado([prenda.id], !prenda.enLavado); return loadHoy() })}>{prenda.nombre}</Pill>
+            ))}
+          </div>
           <div className={styles.actions}>
             <Button variant="quiet" onClick={() => void run(() => deshacerPuesto())}>Deshacer</Button>
             <Button variant="quiet" onClick={() => void run(() => otraSugerencia())}>Otra</Button>
@@ -114,6 +121,11 @@ export function HoyPage() {
           <Button onClick={() => void run(() => marcarPuesto())}>Me lo puse</Button>
         </div>
       )}
+
+      <nav className={styles.more} aria-label="Más opciones">
+        <LinkButton variant="quiet" to="/armario/armar">Armar a mano</LinkButton>
+        <LinkButton variant="quiet" to="/armario/maleta">Hacer maleta</LinkButton>
+      </nav>
 
       <BottomSheet open={sheetOpen} title="¿Para qué es hoy?" onClose={() => setSheetOpen(false)}>
         <div className={styles.sheet}>

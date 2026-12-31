@@ -8,7 +8,9 @@ import { Chaqueta } from '../../core/ui/illustrations'
 import { CLIMA_LABELS, colorPrenda, OCASION_LABELS, TIPO_LABELS } from './catalog'
 import { ColorSample } from './ColorChoices'
 import { formatLocalDay } from '../../core/dates'
-import { deletePrenda, getPrenda, listOutfitsForPrenda, listPrendas } from './store'
+import { deletePrenda, getPrenda, listOutfitsForPrenda, listPrendas, setEnLavado } from './store'
+import { costoPorUso } from './stats'
+import { formatPesos } from '../../core/money'
 import type { Outfit, Prenda } from './types'
 import styles from './DetallePrendaPage.module.css'
 
@@ -46,6 +48,18 @@ export function DetallePrendaPage() {
         <LinkButton to="/armario">Volver al armario</LinkButton>
       </div>
     )
+  }
+
+  const costo = costoPorUso(prenda)
+
+  async function alternarLavado(enLavado: boolean) {
+    setError('')
+    try {
+      await setEnLavado([id], enLavado)
+      setPrenda((current) => current && { ...current, enLavado })
+    } catch {
+      setError('No pude guardar el cambio. Inténtalo de nuevo.')
+    }
   }
 
   const byId = new Map(prendas.map((item) => [item.id, item]))
@@ -103,7 +117,24 @@ export function DetallePrendaPage() {
               <dt>Último uso</dt>
               <dd className={styles.dateValue}>{prenda.ultimoUso ? new Date(prenda.ultimoUso).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Nunca'}</dd>
             </div>
+            {Boolean(prenda.precio) && (
+              <>
+                <div>
+                  <dt>Costo por uso</dt>
+                  <dd className={styles.dateValue}>{costo === null ? 'Sin estrenar' : formatPesos(costo)}</dd>
+                </div>
+                <div>
+                  <dt>Precio</dt>
+                  <dd className={styles.dateValue}>{formatPesos(prenda.precio ?? 0)}</dd>
+                </div>
+              </>
+            )}
           </dl>
+
+          <div className={styles.laundry}>
+            <p>{prenda.enLavado ? 'Está en lavado. No sale en las sugerencias.' : 'Lista para usar.'}</p>
+            <Button variant="quiet" onClick={() => void alternarLavado(!prenda.enLavado)}>{prenda.enLavado ? 'Ya está limpia' : 'Al lavado'}</Button>
+          </div>
 
           {prenda.nota && <div className={styles.note}><h2>Nota</h2><p>{prenda.nota}</p></div>}
         </div>
@@ -117,7 +148,7 @@ export function DetallePrendaPage() {
               <li key={outfit.id}>
                 <article className={styles.outfitCard}>
                   <header>
-                    <time dateTime={outfit.fecha}>{formatLocalDay(outfit.fecha)}</time>
+                    {outfit.fecha ? <time dateTime={outfit.fecha}>{formatLocalDay(outfit.fecha)}</time> : <span>Armado por ti</span>}
                     <span>{OCASION_LABELS[outfit.ocasion]}</span>
                   </header>
                   <div className={styles.outfitPieces}>

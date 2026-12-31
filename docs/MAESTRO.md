@@ -186,18 +186,20 @@ Sirve para decidir qué ponerse en menos de un minuto y para ver qué ropa no se
 
 1. Armario: grilla de prendas con filtros por tipo, color, ocasión y clima.
 2. Nueva prenda: foto desde cámara o galería, y campos de tipo, color, ocasión, clima, formalidad y nota. Con los mismos campos se edita una prenda guardada, sin perder su historial de uso.
-3. Outfit de hoy: propone una combinación, con botón para pedir otra y candado para fijar una prenda y cambiar el resto.
-4. Outfits guardados: combinaciones con fecha, ocasión y nota.
-5. Uso: cuántas veces se puso cada prenda y cuáles llevan más de 60 días sin salir.
+3. Outfit de hoy: propone una combinación, con botón para pedir otra y candado para fijar una prenda y cambiar el resto. Desde aquí se llega a Armar a mano y a la Maleta.
+4. Outfits guardados: combinaciones con fecha, ocasión y nota, y las armadas a mano para después. Cualquiera se puede volver a usar hoy.
+5. Uso: cuántas veces se puso cada prenda, cuáles llevan más de 60 días sin salir y el costo por uso de las que tienen precio.
+6. Armar a mano: se elige una prenda por tipo y se usa hoy o se guarda.
+7. Maleta: según días, climas y planes propone un outfit por día y una lista para ir marcando lo empacado.
 
 ### Datos
 
 | Registro | Campos |
 | --- | --- |
-| prenda | foto, nombre, tipo (superior, inferior, calzado, capa, accesorio), color principal, ocasiones, clima (cálido, templado, frío), formalidad de 1 a 5, veces usada, último uso, nota |
-| outfit | ids de prendas, fecha, ocasión, clima, nota |
+| prenda | foto, nombre, tipo (superior, inferior, calzado, capa, accesorio), color principal, ocasiones, clima (cálido, templado, frío), formalidad de 1 a 5, veces usada, último uso, nota, precio en pesos enteros (opcional), en lavado |
+| outfit | ids de prendas, fecha (vacía si se armó a mano y no se ha usado), ocasión, clima, nota |
 
-El outfit de hoy (fecha, filtros, prendas, candados y uso) se guarda en `armarioHoy`, un campo del registro único de `ajustes`. No se crea otro registro en esa tabla.
+El outfit de hoy (fecha, filtros, prendas, candados y uso) se guarda en `armarioHoy`, un campo del registro único de `ajustes`. La maleta actual va igual, en `armarioMaleta`; hay una a la vez. No se crea otro registro en esa tabla.
 
 ### Reglas
 
@@ -208,6 +210,11 @@ El outfit de hoy (fecha, filtros, prendas, candados y uso) se guarda en `armario
 - Los colores neutros (negro, blanco, gris, beige, azul marino) combinan con todo. No más de dos colores no neutros por outfit.
 - Las formalidades de las piezas de un mismo outfit no se separan más de un punto.
 - El botón Me lo puse suma una vez de uso a cada prenda y guarda el outfit con la fecha. El outfit sigue en pantalla ese día y se puede deshacer.
+
+- La ropa en lavado no sale en las sugerencias ni se puede elegir para hoy. Se marca al terminar el día o desde el detalle, y se limpia toda junta en Prendas.
+- Armar a mano no bloquea por reglas de color o formalidad, solo aconseja. Guardar un armado no suma uso.
+- Costo por uso es el precio dividido entre las veces usada. Sin usos se muestra como sin estrenar.
+- La maleta cumple las mismas reglas de color y formalidad cada día. Cambia de prenda superior mientras haya, repite cada inferior hasta dos veces y repite calzado y capa. No tiene en cuenta los días de descanso.
 
 ### Para jugar con el diseño
 
@@ -224,12 +231,8 @@ El outfit de hoy (fecha, filtros, prendas, candados y uso) se guarda en `armario
 - Marcar Me lo puse actualiza el uso y el outfit aparece en Guardados.
 - Todo funciona sin internet y entra en el respaldo.
 
-### Ideas aprobadas para después de Enfoque
+### Ideas pendientes
 
-- Armar outfits a mano.
-- Maleta de viaje: qué llevar según los días y el clima.
-- Ropa en lavado, que no sale en las sugerencias.
-- Costo por uso de cada prenda.
 - Chat con IA y maniquí. Falta decidir cómo hacerlos, porque hoy la suite no usa red ni servicios externos.
 
 ## Temporizador de enfoque

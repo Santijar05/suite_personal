@@ -1,11 +1,13 @@
 import type { CSSProperties } from 'react'
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { Secciones } from '../../core/ui/Secciones'
+import { ArmarPage } from './ArmarPage'
 import { ArmarioPage } from './ArmarioPage'
 import { DetallePrendaPage } from './DetallePrendaPage'
 import { EditarPrendaPage } from './EditarPrendaPage'
 import { GuardadosPage } from './GuardadosPage'
 import { HoyPage } from './HoyPage'
+import { MaletaPage } from './MaletaPage'
 import { PrendaForm } from './PrendaForm'
 import { UsoPage } from './UsoPage'
 
@@ -26,6 +28,8 @@ export function ArmarioApp() {
           <Route path="guardados" element={<GuardadosPage />} />
           <Route path="uso" element={<UsoPage />} />
         </Route>
+        <Route path="armar" element={<ArmarPage />} />
+        <Route path="maleta" element={<MaletaPage />} />
         <Route path="nueva" element={<PrendaForm />} />
         <Route path="prenda/:id" element={<DetallePrendaPage />} />
         <Route path="prenda/:id/editar" element={<EditarPrendaPage />} />
